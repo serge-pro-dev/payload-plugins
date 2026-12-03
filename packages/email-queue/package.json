@@ -1,0 +1,50 @@
+{
+  "name": "@serge-pro-dev/payload-plugin-email-queue",
+  "version": "0.1.0-beta.0",
+  "description": "Moves Payload CMS 4 form builder emails into Payload Jobs so the visitor does not wait for SMTP and failures are retried.",
+  "keywords": [
+    "payload",
+    "payloadcms",
+    "payload-plugin",
+    "email",
+    "queue",
+    "jobs",
+    "form-builder"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serge-pro-dev/payload-plugins.git",
+    "directory": "packages/email-queue"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.ru.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "clean": "node ../../scripts/clean.mjs",
+    "build": "pnpm clean && pnpm build:types && pnpm build:swc && node ../../scripts/copy-assets.mjs",
+    "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:types": "tsc --emitDeclarationOnly --outDir dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@serge-pro-dev/payload-plugins-shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "@payloadcms/plugin-form-builder": "^4.0.0-beta.12",
+    "payload": "^4.0.0-beta.12"
+  }
+}

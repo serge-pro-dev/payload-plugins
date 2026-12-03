@@ -1,0 +1,300 @@
+/*
+ * Consent banner. Colors come from --cc-* variables. Their fallbacks follow
+ * shadcn-style tokens (--popover, --foreground, --primary ...), so the banner
+ * matches the site theme; override any --cc-* variable to restyle it.
+ * Tokens must be complete colors (oklch(), hsl(), #hex), not bare HSL channels.
+ */
+.cc-root {
+  --cc-bg: var(--popover, var(--background, #fff));
+  --cc-fg: var(--popover-foreground, var(--foreground, #171717));
+  --cc-muted: var(--muted-foreground, #737373);
+  --cc-border: var(--border, #e5e5e5);
+  --cc-primary: var(--primary, #171717);
+  --cc-primary-fg: var(--primary-foreground, #fafafa);
+  --cc-secondary: var(--secondary, #f0f0f0);
+  --cc-secondary-fg: var(--secondary-foreground, #171717);
+  --cc-ring: var(--ring, #a3a3a3);
+  --cc-radius: var(--radius, 0.625rem);
+
+  color: var(--cc-fg);
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.cc-root *,
+.cc-root *::before,
+.cc-root *::after {
+  box-sizing: border-box;
+}
+
+.cc-banner {
+  position: fixed;
+  z-index: 9999;
+  bottom: 1rem;
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--cc-bg);
+  border: 1px solid var(--cc-border);
+  border-radius: calc(var(--cc-radius) + 0.375rem);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.12);
+  animation: cc-in 180ms ease-out;
+}
+
+.cc-pos-bottom {
+  left: 50%;
+  width: min(44rem, calc(100% - 2rem));
+  transform: translateX(-50%);
+}
+
+.cc-pos-bottom-left {
+  left: 1rem;
+  width: min(26rem, calc(100% - 2rem));
+}
+
+.cc-pos-bottom-right {
+  right: 1rem;
+  width: min(26rem, calc(100% - 2rem));
+}
+
+.cc-icon {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.cc-body {
+  min-width: 0;
+}
+
+.cc-title {
+  margin: 0 0 0.375rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--cc-fg);
+}
+
+.cc-title-sm {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.cc-text {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--cc-muted);
+}
+
+.cc-link {
+  color: var(--cc-fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cc-btn {
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: var(--cc-radius);
+  cursor: pointer;
+}
+
+.cc-btn:focus-visible,
+.cc-switch:focus-visible,
+.cc-close:focus-visible,
+.cc-link:focus-visible {
+  outline: 2px solid var(--cc-ring);
+  outline-offset: 2px;
+}
+
+.cc-btn-primary {
+  background: var(--cc-primary);
+  color: var(--cc-primary-fg);
+}
+
+.cc-btn-secondary {
+  background: var(--cc-secondary);
+  color: var(--cc-secondary-fg);
+}
+
+.cc-btn-outline {
+  background: transparent;
+  color: var(--cc-fg);
+  border-color: var(--cc-border);
+}
+
+.cc-btn:hover {
+  filter: brightness(0.95);
+}
+
+/* Compact mode: one-line pill */
+.cc-compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: auto;
+  max-width: calc(100% - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+  border-radius: 999px;
+}
+
+.cc-compact .cc-text {
+  margin: 0;
+}
+
+.cc-compact .cc-text,
+.cc-compact .cc-link {
+  color: var(--cc-fg);
+}
+
+.cc-compact .cc-btn {
+  border-radius: 999px;
+}
+
+.cc-overlay {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.cc-dialog {
+  width: min(29rem, 100%);
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  background: var(--cc-bg);
+  border: 1px solid var(--cc-border);
+  border-radius: calc(var(--cc-radius) + 0.375rem);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.18);
+  outline: none;
+}
+
+.cc-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.cc-close {
+  display: inline-flex;
+  padding: 0.25rem;
+  color: var(--cc-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--cc-radius);
+  cursor: pointer;
+}
+
+.cc-category {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--cc-border);
+}
+
+.cc-category:last-of-type {
+  margin-bottom: 1rem;
+}
+
+.cc-category-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.cc-category-text {
+  font-size: 0.8125rem;
+  color: var(--cc-muted);
+}
+
+.cc-switch {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  padding: 0;
+  background: var(--cc-ring);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.cc-switch[aria-checked='true'] {
+  background: var(--cc-primary);
+}
+
+.cc-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.cc-switch-thumb {
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  background: var(--cc-primary-fg);
+  border-radius: 50%;
+  transition: transform 120ms ease;
+}
+
+.cc-switch[aria-checked='true'] .cc-switch-thumb {
+  transform: translateX(1rem);
+}
+
+@keyframes cc-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@media (max-width: 36rem) {
+  .cc-banner {
+    flex-direction: column;
+    gap: 0.5rem;
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    transform: none;
+  }
+
+  .cc-compact {
+    flex-direction: row;
+    max-width: none;
+    padding: 0.75rem 1rem;
+    border-radius: 1.25rem;
+  }
+
+  .cc-compact .cc-actions {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-banner,
+  .cc-switch,
+  .cc-switch-thumb {
+    animation: none;
+    transition: none;
+  }
+}

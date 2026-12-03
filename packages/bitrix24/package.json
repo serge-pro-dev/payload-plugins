@@ -1,0 +1,54 @@
+{
+  "name": "@serge-pro-dev/payload-plugin-bitrix24",
+  "version": "0.1.0-beta.0",
+  "description": "Bitrix24 CRM integration for Payload CMS 4 form builder submissions: leads, deals, field mapping, UTM, optional queue delivery.",
+  "keywords": [
+    "payload",
+    "payloadcms",
+    "payload-plugin",
+    "bitrix24",
+    "crm",
+    "form-builder"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serge-pro-dev/payload-plugins.git",
+    "directory": "packages/bitrix24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.ru.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "clean": "node ../../scripts/clean.mjs",
+    "build": "pnpm clean && pnpm build:types && pnpm build:swc && node ../../scripts/copy-assets.mjs",
+    "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:types": "tsc --emitDeclarationOnly --outDir dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@serge-pro-dev/payload-plugins-shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": "^4.0.0-beta.12",
+    "payload": "^4.0.0-beta.12",
+    "react": ">=19"
+  }
+}

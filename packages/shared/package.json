@@ -14,7 +14,9 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "DELIVERY.md",
+    "DELIVERY.ru.md"
   ],
   "exports": {
     "./delivery": {

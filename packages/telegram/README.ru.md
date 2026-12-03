@@ -1,0 +1,80 @@
+# @serge-pro-dev/payload-plugin-telegram
+
+[English version](./README.md)
+
+Отправляет сообщение в Telegram при отправке формы **Payload CMS 4** (плагин form builder).
+На одну форму можно добавить несколько уведомлений (разные боты или чаты).
+
+## Установка
+
+```bash
+pnpm add @serge-pro-dev/payload-plugin-telegram
+```
+
+```ts
+// payload.config.ts: после formBuilderPlugin
+import { telegramPlugin } from '@serge-pro-dev/payload-plugin-telegram'
+
+plugins: [formBuilderPlugin(/* ... */), telegramPlugin()]
+```
+
+Затем выполните `pnpm payload generate:types`. Отправка через очередь необязательна:
+`telegramPlugin({ delivery: 'queue' })`, см. [доставку](https://github.com/serge-pro-dev/payload-plugins/blob/main/packages/shared/DELIVERY.ru.md).
+
+## Настройка
+
+1. Создайте бота через [@BotFather](https://t.me/BotFather) и скопируйте токен.
+2. Добавьте бота в чат или группу (или нажмите Start в личной переписке с ним) и узнайте ID чата.
+3. Форма → блок **Telegram** → **+ Add Telegram Notification**.
+
+| Поле | Назначение |
+|---|---|
+| Enabled | По умолчанию включено. Выключите, чтобы приостановить уведомление, не удаляя его |
+| Telegram Bot Token / Chat ID | Бот и получатель (оба обязательные) |
+| Message | Шаблон сообщения |
+| Send UTM / UTM Attribution | Добавить UTM: First Touch, Last Touch или Both |
+
+## Шаблон сообщения
+
+- `{{fieldName}}` — значение поля формы.
+- `{{*}}` — все ответы, `{{*:table}}` — все ответы списком.
+- UTM (при включённом **Send UTM**): `{{utm.source}}`, `{{utm.medium}}`, `{{utm.campaign}}`,
+  `{{utm.term}}`, `{{utm.content}}`, `{{utm.landing_page}}`, `{{utm.referrer}}` и идентификаторы
+  кликов `{{utm.gclid}}`, `{{utm.yclid}}`, `{{utm.fbclid}}`, `{{utm.msclkid}}`. Для **Both**
+  используйте `{{utm.first.source}}` и `{{utm.last.source}}`.
+- Если в шаблоне нет ни одного `{{utm.*}}`, блок UTM добавляется в конец автоматически.
+- Обычный текст, до 4096 символов (длиннее обрезается).
+
+UTM читается из cookie `utm_first_touch` / `utm_last_touch`; записывать их должно что-то на сайте:
+`<UtmTracker />` из `@serge-pro-dev/payload-plugins-shared/utm/next`,
+[плагин аналитики](https://github.com/serge-pro-dev/payload-plugins) или ваш скрипт.
+
+## Опции
+
+| Опция | Назначение |
+|---|---|
+| `delivery` | `'sync'` (по умолчанию) отправляет в запросе формы, `'queue'` — через Payload Jobs |
+| `queue` | Имя очереди Payload Jobs, по умолчанию `default` |
+| `timeoutMs` | Таймаут каждого запроса к Telegram, по умолчанию 8000 |
+
+## Доставка
+
+`sync` отправляет прямо в запросе формы (таймаут 8 с), `queue` — через Payload Jobs с повторами;
+одно задание на одно уведомление. Неверный токен или чат пишется в лог и не повторяется.
+
+## Безопасность
+
+Токен бота хранится в форме (в базе) открытым текстом. Поле `telegram` доступно для чтения и
+изменения только авторизованным пользователям; токен не логируется и не попадает в задания.
+
+## Язык админки
+
+Подписи есть на русском и английском. Включите оба языка в проекте:
+`i18n: { supportedLanguages: { en, ru } }`.
+
+## База данных
+
+Массив `telegram` хранится в `forms_telegram`. В продакшене после установки или обновления плагина
+выполните `pnpm payload migrate:create` и `migrate`.
+
+MIT

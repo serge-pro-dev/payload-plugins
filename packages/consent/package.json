@@ -1,0 +1,58 @@
+{
+  "name": "@serge-pro-dev/payload-plugin-consent",
+  "version": "0.1.0-beta.0",
+  "description": "Cookie banner and consent control for Payload CMS 4 and Next.js: Consent Settings global, banner, Google Consent Mode v2, personal data consent in forms.",
+  "keywords": [
+    "payload",
+    "payloadcms",
+    "payload-plugin",
+    "consent",
+    "cookie",
+    "gdpr"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serge-pro-dev/payload-plugins.git",
+    "directory": "packages/consent"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.ru.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./rsc": {
+      "types": "./dist/rsc.d.ts",
+      "default": "./dist/rsc.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "clean": "node ../../scripts/clean.mjs",
+    "build": "pnpm clean && pnpm build:types && pnpm build:swc && node ../../scripts/copy-assets.mjs",
+    "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:types": "tsc --emitDeclarationOnly --outDir dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@serge-pro-dev/payload-plugins-shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "next": ">=15",
+    "payload": "^4.0.0-beta.12",
+    "react": ">=19"
+  }
+}
