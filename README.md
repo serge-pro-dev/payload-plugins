@@ -1,5 +1,7 @@
 # Payload plugins
 
+[Русская версия](./README.ru.md)
+
 Plugins for [Payload CMS](https://payloadcms.com) 4 (beta) and Next.js, by [serge-pro-dev](https://github.com/serge-pro-dev).
 They work on their own and do not depend on each other; they share only small
 contracts (UTM cookies, consent cookie) through one helper package.
@@ -20,9 +22,11 @@ contracts (UTM cookies, consent cookie) through one helper package.
 Install only what the project needs. The shared package comes with them automatically.
 
 ```bash
-pnpm add @serge-pro-dev/payload-plugin-consent
 pnpm add @serge-pro-dev/payload-plugin-analytics
-pnpm add @serge-pro-dev/payload-plugin-telegram @serge-pro-dev/payload-plugin-bitrix24
+pnpm add @serge-pro-dev/payload-plugin-consent
+pnpm add @serge-pro-dev/payload-plugin-telegram
+pnpm add @serge-pro-dev/payload-plugin-bitrix24
+pnpm add @serge-pro-dev/payload-plugin-email-queue
 ```
 
 Then add the plugin to `payload.config.ts` and run `pnpm payload generate:importmap` and
