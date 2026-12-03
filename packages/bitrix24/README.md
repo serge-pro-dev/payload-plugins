@@ -5,6 +5,8 @@
 Sends **Payload CMS 4** form submissions (form builder plugin) to **Bitrix24 CRM** through an
 incoming webhook. Settings are stored per form.
 
+![Bitrix24 Integration](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/bitrix24/docs/banner_bitrix24.png)
+
 ## Install
 
 ```bash

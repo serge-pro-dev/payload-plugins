@@ -5,6 +5,8 @@
 Sends a Telegram message when a **Payload CMS 4** form (form builder plugin) is submitted.
 Several notifications per form are possible (different bots or chats).
 
+![Telegram Notification](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/telegram/docs/banner_telegram.png)
+
 ## Install
 
 ```bash

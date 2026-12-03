@@ -5,6 +5,8 @@
 Отправляет сообщение в Telegram при отправке формы **Payload CMS 4** (плагин form builder).
 На одну форму можно добавить несколько уведомлений (разные боты или чаты).
 
+![Telegram Notification](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/telegram/docs/banner_telegram.png)
+
 ## Установка
 
 ```bash

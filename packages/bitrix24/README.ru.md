@@ -5,6 +5,8 @@
 Отправляет заявки форм **Payload CMS 4** (плагин form builder) в **Bitrix24 CRM** через входящий
 вебхук. Настройки хранятся отдельно для каждой формы.
 
+![Bitrix24 Integration](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/bitrix24/docs/banner_bitrix24.png)
+
 ## Установка
 
 ```bash
