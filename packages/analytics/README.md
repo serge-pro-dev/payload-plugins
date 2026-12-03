@@ -6,6 +6,8 @@ A Payload 4 global (**Analytics Settings**) that adds analytics to a Next.js sit
 changes: Google tags, your own scripts and pixels, and UTM attribution cookies. Every group of
 scripts has a consent category that the consent plugin respects.
 
+![Analytics Settings](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/analytics/docs/banner.png)
+
 ## Install
 
 ```bash

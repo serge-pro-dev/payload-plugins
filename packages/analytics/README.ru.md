@@ -6,6 +6,8 @@
 правок кода: теги Google, свои скрипты и пиксели, UTM-cookie. У каждой группы скриптов есть
 категория согласия, которую учитывает плагин consent.
 
+![Analytics Settings](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/analytics/docs/banner.png)
+
 ## Установка
 
 ```bash

@@ -10,6 +10,8 @@ sites first (Notice mode); Opt-in mode and Google Consent Mode v2 cover EU/US.
 > The default texts and the modes are mechanics, not legal advice. Have a lawyer
 > review the texts and your policy.
 
+![Consent Settings](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/consent/docs/banner.png)
+
 ## Install
 
 ```bash

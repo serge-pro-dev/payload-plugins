@@ -11,6 +11,8 @@
 > Тексты по умолчанию и режимы — это механика, а не юридическая консультация.
 > Тексты и политику должен проверить юрист.
 
+![Consent Settings](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/consent/docs/banner.png)
+
 ## Установка
 
 ```bash
