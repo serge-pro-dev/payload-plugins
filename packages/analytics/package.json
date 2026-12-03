@@ -1,6 +1,6 @@
 {
   "name": "@serge-pro-dev/payload-plugin-analytics",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Analytics for Payload CMS 4 and Next.js: Google tag, custom scripts and pixels, UTM attribution cookies, with consent categories.",
   "keywords": [
     "payload",

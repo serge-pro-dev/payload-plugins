@@ -1,6 +1,6 @@
 import type { ConsentCategory } from '@serge-pro-dev/payload-plugins-shared/consent'
 import type { PayloadConfigInput } from '@serge-pro-dev/payload-plugins-shared/payload-config'
-import { unstable_cache } from 'next/cache'
+import { unstable_cache } from 'next/cache.js'
 import { getPayload } from 'payload'
 
 import { ANALYTICS_CACHE_TAG, ANALYTICS_GLOBAL_SLUG } from './constants.js'

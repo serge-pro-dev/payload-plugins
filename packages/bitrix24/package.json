@@ -1,6 +1,6 @@
 {
   "name": "@serge-pro-dev/payload-plugin-bitrix24",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Bitrix24 CRM integration for Payload CMS 4 form builder submissions: leads, deals, field mapping, UTM, optional queue delivery.",
   "keywords": [
     "payload",

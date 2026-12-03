@@ -1,4 +1,4 @@
-import Script from 'next/script'
+import Script from 'next/script.js'
 
 import { getUtmTrackerScript, type UtmTrackerOptions } from './client.js'
 

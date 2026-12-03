@@ -1,6 +1,6 @@
 {
   "name": "@serge-pro-dev/payload-plugin-email-queue",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Moves Payload CMS 4 form builder emails into Payload Jobs so the visitor does not wait for SMTP and failures are retried.",
   "keywords": [
     "payload",

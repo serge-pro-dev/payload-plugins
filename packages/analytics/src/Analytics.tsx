@@ -3,7 +3,7 @@ import { getConsentSettings } from '@serge-pro-dev/payload-plugins-shared/consen
 import type { PayloadConfigInput } from '@serge-pro-dev/payload-plugins-shared/payload-config'
 import { getUtmTrackerScript } from '@serge-pro-dev/payload-plugins-shared/utm'
 import { UtmTracker } from '@serge-pro-dev/payload-plugins-shared/utm/next'
-import Script from 'next/script'
+import Script from 'next/script.js'
 
 import { getAnalyticsData } from './lib/getAnalyticsData.js'
 

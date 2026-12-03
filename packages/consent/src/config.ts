@@ -8,7 +8,7 @@ import {
   type ConsentLanguage,
 } from '@serge-pro-dev/payload-plugins-shared/consent'
 import { ANALYTICS_GROUP, l, type Localized } from '@serge-pro-dev/payload-plugins-shared/i18n'
-import { revalidateTag } from 'next/cache'
+import { revalidateTag } from 'next/cache.js'
 import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
 const revalidateConsent: GlobalAfterChangeHook = ({ doc, req: { context, payload } }) => {
