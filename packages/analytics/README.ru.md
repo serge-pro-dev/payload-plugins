@@ -22,20 +22,31 @@ plugins: [analyticsPlugin()]
 ```
 
 ```tsx
-// src/app/(frontend)/layout.tsx
+// src/app/(frontend)/layout.tsx  (в некоторых шаблонах папка называется (app))
 import config from '@payload-config'
 import { Analytics, AnalyticsBody, AnalyticsHead } from '@serge-pro-dev/payload-plugin-analytics/rsc'
+import { draftMode } from 'next/headers'
 
-<html>
-  <head>{!isEnabled && <AnalyticsHead config={config} />}</head>
-  <body>
-    <Providers>{!isEnabled && <Analytics config={config} />}{children}</Providers>
-    {!isEnabled && <AnalyticsBody config={config} />}
-  </body>
-</html>
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { isEnabled } = await draftMode()
+
+  return (
+    <html>
+      <head>{!isEnabled && <AnalyticsHead config={config} />}</head>
+      <body>
+        <Providers>
+          {!isEnabled && <Analytics config={config} />}
+          {children}
+        </Providers>
+        {!isEnabled && <AnalyticsBody config={config} />}
+      </body>
+    </html>
+  )
+}
 ```
 
-`isEnabled` — это `draftMode().isEnabled` из Next.js. Затем выполните `pnpm payload generate:types`.
+`isEnabled` — это режим черновика Next.js (live preview Payload), в нём скрипты не выводятся.
+`{children}` выводите только один раз. Затем выполните `pnpm payload generate:types`.
 
 | Компонент | Что выводит |
 |---|---|

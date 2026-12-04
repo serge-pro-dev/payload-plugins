@@ -22,20 +22,31 @@ plugins: [analyticsPlugin()]
 ```
 
 ```tsx
-// src/app/(frontend)/layout.tsx
+// src/app/(frontend)/layout.tsx  (the folder may be named (app) in some templates)
 import config from '@payload-config'
 import { Analytics, AnalyticsBody, AnalyticsHead } from '@serge-pro-dev/payload-plugin-analytics/rsc'
+import { draftMode } from 'next/headers'
 
-<html>
-  <head>{!isEnabled && <AnalyticsHead config={config} />}</head>
-  <body>
-    <Providers>{!isEnabled && <Analytics config={config} />}{children}</Providers>
-    {!isEnabled && <AnalyticsBody config={config} />}
-  </body>
-</html>
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { isEnabled } = await draftMode()
+
+  return (
+    <html>
+      <head>{!isEnabled && <AnalyticsHead config={config} />}</head>
+      <body>
+        <Providers>
+          {!isEnabled && <Analytics config={config} />}
+          {children}
+        </Providers>
+        {!isEnabled && <AnalyticsBody config={config} />}
+      </body>
+    </html>
+  )
+}
 ```
 
-`isEnabled` is Next.js `draftMode().isEnabled`. Then run `pnpm payload generate:types`.
+`isEnabled` is Next.js draft mode (Payload live preview); the scripts are skipped there. Render
+`{children}` only once. Then run `pnpm payload generate:types`.
 
 | Component | Renders |
 |---|---|

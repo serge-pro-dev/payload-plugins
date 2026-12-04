@@ -34,11 +34,16 @@ const validateCookieLifetime: NumberFieldSingleValidation = (value) => {
 
 // Which consent category a script waits for. Used only when Consent Settings
 // mode is Notice or Opt-in; with mode Off nothing is blocked.
-const categoryField = (name: string, label: Localized, condition: string): Field => ({
+const categoryField = (
+  name: string,
+  label: Localized,
+  condition: string,
+  defaultValue: 'none' | 'analytics' | 'marketing' = 'analytics',
+): Field => ({
   name,
   type: 'radio',
   label,
-  defaultValue: 'analytics',
+  defaultValue,
   options: [
     { label: l('Not required', 'Не требуется'), value: 'none' },
     { label: l('Analytics', 'Аналитика'), value: 'analytics' },
@@ -181,7 +186,7 @@ export const createAnalyticsGlobal = (): GlobalConfig => ({
           name: 'enableUTM',
           type: 'checkbox',
           label: l('Enable UTM Tracking', 'Включить UTM-метки'),
-          defaultValue: true,
+          defaultValue: false,
           admin: {
             description: l(
               'Stores UTM parameters (utm_source, utm_medium, utm_campaign, utm_term, utm_content) and advertising click IDs (gclid, yclid, fbclid, msclkid) in two browser cookies: utm_first_touch (first tracked source) and utm_last_touch (most recent tracked source).',
@@ -189,7 +194,7 @@ export const createAnalyticsGlobal = (): GlobalConfig => ({
             ),
           },
         },
-        categoryField('utmCategory', l('UTM Consent', 'Согласие для UTM'), 'enableUTM'),
+        categoryField('utmCategory', l('UTM Consent', 'Согласие для UTM'), 'enableUTM', 'none'),
         {
           name: 'cookieLifetime',
           type: 'number',

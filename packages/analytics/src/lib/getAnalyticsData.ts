@@ -39,7 +39,7 @@ const EMPTY: AnalyticsData = {
   googleTag: null,
   googleTagCategory: 'analytics',
   enableUTM: false,
-  utmCategory: 'analytics',
+  utmCategory: null,
   cookieLifetimeDays: DEFAULT_COOKIE_LIFETIME_DAYS,
   customScripts: { category: 'analytics', head: [], body: [], noscript: [] },
 }
@@ -101,8 +101,9 @@ const loadAnalyticsData = async (config: PayloadConfigInput): Promise<AnalyticsD
     return {
       googleTag,
       googleTagCategory: toCategory(settings.googleTagCategory),
-      enableUTM: settings.enableUTM !== false,
-      utmCategory: toCategory(settings.utmCategory),
+      // UTM tracking is opt-in: a missing value means off, and a missing category means "not required".
+      enableUTM: settings.enableUTM === true,
+      utmCategory: toCategory(settings.utmCategory ?? 'none'),
       cookieLifetimeDays,
       customScripts,
     }
