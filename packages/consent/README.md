@@ -22,7 +22,7 @@ pnpm add @serge-pro-dev/payload-plugin-consent
 // payload.config.ts: after formBuilderPlugin
 import { consentPlugin } from '@serge-pro-dev/payload-plugin-consent'
 
-plugins: [formBuilderPlugin(/* ... */), consentPlugin({ defaultLanguage: 'ru' })]
+plugins: [formBuilderPlugin(/* ... */), consentPlugin({ defaultLanguage: 'en' })]
 ```
 
 ```tsx
@@ -31,11 +31,13 @@ import config from '@payload-config'
 import { Consent, ConsentHead } from '@serge-pro-dev/payload-plugin-consent/rsc'
 
 <head>
-  <ConsentHead config={config} />   {/* Google Consent Mode defaults, before any Google tag */}
+  {/* Google Consent Mode defaults, before any Google tag */}
+  <ConsentHead config={config} />
 </head>
 <body>
   ...
-  <Consent config={config} />       {/* banner and runtime */}
+  {/* banner and runtime */}
+  <Consent config={config} />
 </body>
 ```
 

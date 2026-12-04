@@ -32,11 +32,13 @@ import config from '@payload-config'
 import { Consent, ConsentHead } from '@serge-pro-dev/payload-plugin-consent/rsc'
 
 <head>
-  <ConsentHead config={config} />   {/* значения Google Consent Mode, до любых тегов Google */}
+  {/* значения Google Consent Mode, до любых тегов Google */}
+  <ConsentHead config={config} />
 </head>
 <body>
   ...
-  <Consent config={config} />       {/* баннер и рантайм */}
+  {/* баннер и рантайм */}
+  <Consent config={config} />
 </body>
 ```
 

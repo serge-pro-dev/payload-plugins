@@ -306,11 +306,11 @@ export function ConsentBanner({ settings }: { settings: ConsentSettings }) {
             </div>
 
             <div className="cc-actions">
-              <button className="cc-btn cc-btn-primary" onClick={save} type="button">
-                {texts.save}
-              </button>
-              <button className="cc-btn cc-btn-secondary" onClick={acceptAll} type="button">
+              <button className="cc-btn cc-btn-primary" onClick={acceptAll} type="button">
                 {texts.acceptAll}
+              </button>
+              <button className="cc-btn cc-btn-secondary" onClick={save} type="button">
+                {texts.save}
               </button>
             </div>
           </div>
