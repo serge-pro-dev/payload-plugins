@@ -1,0 +1,147 @@
+# @serge-pro-dev/payload-payment-yookassa
+
+[Русская версия](./README.ru.md)
+
+YooKassa payment adapter for `@payloadcms/plugin-ecommerce` (Payload 4 beta).
+The buyer is redirected to the YooKassa payment page; the order is created by the YooKassa notification as soon as the payment succeeds (or when the buyer returns to the site, whichever comes first).
+
+## Install
+
+```bash
+pnpm add @serge-pro-dev/payload-payment-yookassa
+```
+
+## Server
+
+```ts
+import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
+import { yookassaAdapter } from '@serge-pro-dev/payload-payment-yookassa'
+
+ecommercePlugin({
+  currencies: {
+    defaultCurrency: 'RUB',
+    supportedCurrencies: [{ code: 'RUB', decimals: 2, label: 'Russian ruble', symbol: '₽' }],
+  },
+  payments: {
+    paymentMethods: [
+      yookassaAdapter({
+        shopId: process.env.YOOKASSA_SHOP_ID!,
+        secretKey: process.env.YOOKASSA_SECRET_KEY!,
+        returnBaseUrl: process.env.NEXT_PUBLIC_SERVER_URL!,
+        // receipts (54-FZ) are off by default; see "Receipt settings" below
+        receipt: false,
+      }),
+    ],
+  },
+})
+```
+
+Keys live only in environment variables. Never commit them.
+
+### Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `shopId`, `secretKey` | required | Shop credentials |
+| `returnBaseUrl` | required | Public site address (ngrok in development) |
+| `returnPath` | `/checkout/confirm-order` | Where the buyer returns |
+| `receipt` | `false` | `false`, `{ taxSystemCode?, defaultVatCode?, deliveryVatCode?, paymentSubject?, paymentMode? }` or `receiptFromSettings()` |
+| `delivery` | none | `deliveryResolver()` of `@serge-pro-dev/payload-ecommerce-delivery`, see "Delivery" |
+| `vatCodeField` | `vatCode` | Product field with the VAT code |
+| `productsSlug`, `variantsSlug` | `products`, `variants` | Collections |
+| `currency` | `RUB` | Payment currency |
+| `decimals` | `2` | Minor units |
+| `timeoutMs` | | Request timeout |
+
+Add `vatCodeField()` to your products collection to set VAT per product (codes 1–12, 11 = 22%, 12 = 22/122).
+
+## Receipt settings (54-FZ)
+
+`receipt` takes `false`, fixed options, or `receiptFromSettings()`, which reads them from a global edited in the admin panel (a change applies to the next payment, no restart).
+
+```ts
+import { receiptFromSettings, yookassaAdapter, yookassaSettingsGlobal } from '@serge-pro-dev/payload-payment-yookassa'
+
+buildConfig({
+  // access is required: customers are users too, pass your admin-only function
+  globals: [yookassaSettingsGlobal({ access: { read: isAdmin, update: isAdmin } })],
+})
+
+yookassaAdapter({ /* ... */ receipt: receiptFromSettings() })
+```
+
+The global (`Ecommerce → YooKassa settings`) has: send receipts on/off, tax system, default VAT rate, subject and method of payment. A product (or variant) can override the VAT rate with `vatCodeField()`. Turn receipts on only when "Receipts from YooKassa" is connected in the shop, otherwise YooKassa rejects the payment.
+
+## Delivery
+
+Optional. Pass `delivery: deliveryResolver()` from [`@serge-pro-dev/payload-ecommerce-delivery`](../ecommerce-delivery/README.md). The delivery cost is added to the payment amount and becomes a line of the receipt (subject "service", VAT rate `deliveryVatCode` of the receipt settings). The order gets `delivery { methodID, title, amount }` and its `amount` includes the delivery. Without the option nothing changes.
+
+## Client
+
+```tsx
+import { yookassaAdapterClient, getConfirmationUrl, confirmWithRetry } from '@serge-pro-dev/payload-payment-yookassa/client'
+
+<EcommerceProvider paymentMethods={[yookassaAdapterClient()]} />
+```
+
+1. Call `initiatePayment('yookassa', ...)` and redirect to `getConfirmationUrl(result)`.
+2. On the return page, call `confirmWithRetry(() => confirmOrder('yookassa', { additionalData: { transactionID, email } }))`.
+
+## Webhook
+
+In the YooKassa dashboard (Integration → HTTP notifications) set:
+
+```
+<site>/api/payments/yookassa/webhooks
+```
+
+Events: `payment.succeeded`, `payment.canceled`. Notifications are not signed, so the payment is always re-fetched from the API by id.
+
+On `payment.succeeded` the webhook creates the order itself, so a buyer who closes the payment page still gets an order. The return page does the same when it gets there first; whichever comes second finds the finished order (the transaction is claimed atomically, so there is never a duplicate). If the webhook fails it answers 500 and YooKassa retries.
+
+The webhook repeats the steps of the plugin's order finalizer (claim the transaction, create the order, mark the cart purchased, decrement inventory) because the plugin does not export it. Options `ordersSlug` and `cartsSlug` (defaults `orders`, `carts`) are needed only if you renamed those collections.
+
+## Unpaid transactions (reconcile job)
+
+A safety net for missed notifications. Every 5 minutes the job takes transactions that are still `pending` after 10 minutes, asks YooKassa for each payment, creates the order of a paid one and cancels the transaction of a canceled one (YooKassa cancels an unpaid payment by itself after its timeout). It is safe next to the webhook and the return page.
+
+Use `createYooKassa` instead of `yookassaAdapter` so the adapter and the job share one configuration:
+
+```ts
+const yookassa = createYooKassa({ /* same options as yookassaAdapter */ })
+
+ecommercePlugin({ payments: { paymentMethods: [yookassa.adapter] } })
+
+buildConfig({
+  jobs: {
+    access: { run: ({ req }) => Boolean(req.user) || req.headers.get('authorization') === `Bearer ${process.env.CRON_SECRET}` },
+    // VPS: run the jobs inside the server process
+    autoRun: [{ cron: '* * * * *', limit: 20 }],
+    tasks: [yookassa.reconcileTask({ cron: '*/5 * * * *', minAgeMinutes: 10, limit: 50 })],
+  },
+})
+```
+
+On serverless hosting leave out `autoRun` and call `GET /api/payload-jobs/handle-schedules` and then `GET /api/payload-jobs/run` from a cron with `Authorization: Bearer <CRON_SECRET>`. The task adds a task slug, so a database that uses migrations needs a new migration.
+
+## Canceled payments
+
+`GET /api/payments/yookassa/status?transaction=<id>&email=<guest email>` answers `{ status: 'succeeded' | 'canceled' | 'pending', cancellation?: { reason, party } }` and is available only to the buyer of the transaction. The reason is also saved in the transaction (`yookassa.cancellation`). On the client:
+
+```ts
+import { cancellationMessage, getPaymentStatus } from '@serge-pro-dev/payload-payment-yookassa/client'
+
+const { status, cancellation } = await getPaymentStatus({ transaction, email })
+if (status === 'canceled') show(cancellationMessage(cancellation?.reason, 'en')) // or 'ru'
+```
+
+`confirmWithRetry(run, { shouldStop })` stops retrying as soon as `shouldStop()` returns true (for example when the payment is canceled). Show the message with a "Try again" link to the checkout.
+
+## Security
+
+- The amount is computed from database prices (plus the delivery priced on the server) and the goods must equal `cart.subtotal`.
+- On confirmation, the transaction, cart, customer, amount, currency and payment status are all validated.
+
+## Not yet supported
+
+Refunds, two-stage payments.

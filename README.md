@@ -15,6 +15,8 @@ contracts (UTM cookies, consent cookie) through one helper package.
 | [`@serge-pro-dev/payload-plugin-telegram`](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-telegram) | Telegram notifications for form submissions | [en](./packages/telegram/README.md) · [ru](./packages/telegram/README.ru.md) |
 | [`@serge-pro-dev/payload-plugin-bitrix24`](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-bitrix24) | Bitrix24 CRM leads and deals from form submissions | [en](./packages/bitrix24/README.md) · [ru](./packages/bitrix24/README.ru.md) |
 | [`@serge-pro-dev/payload-plugin-email-queue`](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-email-queue) | Form builder emails through Payload Jobs | [en](./packages/email-queue/README.md) · [ru](./packages/email-queue/README.ru.md) |
+| [`@serge-pro-dev/payload-payment-yookassa`](https://www.npmjs.com/package/@serge-pro-dev/payload-payment-yookassa) | YooKassa payment adapter for `@payloadcms/plugin-ecommerce`: 54-FZ receipts, webhook creates the order | [en](./packages/payment-yookassa/README.md) · [ru](./packages/payment-yookassa/README.ru.md) |
+| [`@serge-pro-dev/payload-ecommerce-delivery`](https://www.npmjs.com/package/@serge-pro-dev/payload-ecommerce-delivery) | Optional delivery for the shop: methods, prices, free-delivery threshold | [en](./packages/ecommerce-delivery/README.md) · [ru](./packages/ecommerce-delivery/README.ru.md) |
 | [`@serge-pro-dev/payload-plugins-shared`](https://www.npmjs.com/package/@serge-pro-dev/payload-plugins-shared) | Shared helpers, installed automatically | [form delivery](./packages/shared/DELIVERY.md) |
 
 ## Install
@@ -27,6 +29,9 @@ pnpm add @serge-pro-dev/payload-plugin-consent
 pnpm add @serge-pro-dev/payload-plugin-telegram
 pnpm add @serge-pro-dev/payload-plugin-bitrix24
 pnpm add @serge-pro-dev/payload-plugin-email-queue
+# online shop (with @payloadcms/plugin-ecommerce)
+pnpm add @serge-pro-dev/payload-payment-yookassa
+pnpm add @serge-pro-dev/payload-ecommerce-delivery
 ```
 
 Then add the plugin to `payload.config.ts` and run `pnpm payload generate:importmap` and

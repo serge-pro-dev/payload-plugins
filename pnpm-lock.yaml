@@ -102,6 +102,15 @@ importers:
         specifier: '>=19'
         version: 19.3.1
 
+  packages/ecommerce-delivery:
+    dependencies:
+      '@serge-pro-dev/payload-plugins-shared':
+        specifier: workspace:^
+        version: link:../shared
+      payload:
+        specifier: ^4.0.0-beta.12
+        version: 4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3)
+
   packages/email-queue:
     dependencies:
       '@payloadcms/plugin-form-builder':
@@ -113,6 +122,19 @@ importers:
       payload:
         specifier: ^4.0.0-beta.12
         version: 4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3)
+
+  packages/payment-yookassa:
+    dependencies:
+      '@serge-pro-dev/payload-plugins-shared':
+        specifier: workspace:^
+        version: link:../shared
+      payload:
+        specifier: ^4.0.0-beta.12
+        version: 4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3)
+    devDependencies:
+      '@payloadcms/plugin-ecommerce':
+        specifier: 4.0.0-beta.12
+        version: 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.58.0)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
 
   packages/shared:
     dependencies:
@@ -961,6 +983,13 @@ packages:
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
+
+  '@payloadcms/plugin-ecommerce@4.0.0-beta.12':
+    resolution: {integrity: sha512-tcCKB2JlYcNNEtN+BWVXLdLOOmpMBfvbbIn4HYM308Bp3kl3ZSf7v4ycWnmWv5CRpnDT+0BoCXBhJbf4UsRT5w==}
+    peerDependencies:
+      payload: 4.0.0-beta.12
+      react: ^19.3.1
+      react-dom: ^19.3.1
 
   '@payloadcms/plugin-form-builder@4.0.0-beta.12':
     resolution: {integrity: sha512-ZRQcZg6me+la3QOIM9oETNqutEyYLk8epwX4fyUZBBwlwWXOO83IMTSQyMRMzM3AlsUzht1qiHgzB/nAXo0EzQ==}
@@ -3396,6 +3425,21 @@ snapshots:
     optional: true
 
   '@oxc-project/types@0.160.0': {}
+
+  '@payloadcms/plugin-ecommerce@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.58.0)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+    dependencies:
+      '@payloadcms/translations': 4.0.0-beta.12
+      '@payloadcms/ui': 4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.58.0)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      payload: 4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3)
+      qs-esm: 8.0.1
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - date-fns-tz
+      - monaco-editor
+      - supports-color
+      - typescript
 
   '@payloadcms/plugin-form-builder@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.58.0)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:

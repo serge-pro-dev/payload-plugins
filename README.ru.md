@@ -15,6 +15,8 @@
 | [`@serge-pro-dev/payload-plugin-telegram`](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-telegram) | Уведомления в Telegram о заявках из форм | [en](./packages/telegram/README.md) · [ru](./packages/telegram/README.ru.md) |
 | [`@serge-pro-dev/payload-plugin-bitrix24`](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-bitrix24) | Лиды и сделки Bitrix24 CRM из заявок форм | [en](./packages/bitrix24/README.md) · [ru](./packages/bitrix24/README.ru.md) |
 | [`@serge-pro-dev/payload-plugin-email-queue`](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-email-queue) | Письма form builder через Payload Jobs | [en](./packages/email-queue/README.md) · [ru](./packages/email-queue/README.ru.md) |
+| [`@serge-pro-dev/payload-payment-yookassa`](https://www.npmjs.com/package/@serge-pro-dev/payload-payment-yookassa) | Платёжный адаптер ЮKassa для `@payloadcms/plugin-ecommerce`: чеки 54-ФЗ, вебхук создаёт заказ | [en](./packages/payment-yookassa/README.md) · [ru](./packages/payment-yookassa/README.ru.md) |
+| [`@serge-pro-dev/payload-ecommerce-delivery`](https://www.npmjs.com/package/@serge-pro-dev/payload-ecommerce-delivery) | Опциональная доставка для магазина: способы, цены, бесплатная доставка от суммы | [en](./packages/ecommerce-delivery/README.md) · [ru](./packages/ecommerce-delivery/README.ru.md) |
 | [`@serge-pro-dev/payload-plugins-shared`](https://www.npmjs.com/package/@serge-pro-dev/payload-plugins-shared) | Общие помощники, ставится автоматически | [доставка форм](./packages/shared/DELIVERY.ru.md) |
 
 ## Установка
@@ -27,6 +29,9 @@ pnpm add @serge-pro-dev/payload-plugin-consent
 pnpm add @serge-pro-dev/payload-plugin-telegram
 pnpm add @serge-pro-dev/payload-plugin-bitrix24
 pnpm add @serge-pro-dev/payload-plugin-email-queue
+# интернет-магазин (вместе с @payloadcms/plugin-ecommerce)
+pnpm add @serge-pro-dev/payload-payment-yookassa
+pnpm add @serge-pro-dev/payload-ecommerce-delivery
 ```
 
 Затем добавьте плагин в `payload.config.ts` и выполните `pnpm payload generate:importmap` и

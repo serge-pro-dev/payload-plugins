@@ -1,0 +1,57 @@
+{
+  "name": "@serge-pro-dev/payload-payment-yookassa",
+  "version": "0.1.0-beta.0",
+  "description": "YooKassa payment adapter for @payloadcms/plugin-ecommerce (Payload CMS 4): redirect payments, 54-FZ receipts, webhook, UTM on the transaction.",
+  "keywords": [
+    "payload",
+    "payloadcms",
+    "payload-plugin",
+    "ecommerce",
+    "payments",
+    "yookassa",
+    "yookassa-api"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serge-pro-dev/payload-plugins.git",
+    "directory": "packages/payment-yookassa"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.ru.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "clean": "node ../../scripts/clean.mjs",
+    "build": "pnpm clean && pnpm build:types && pnpm build:swc && node ../../scripts/copy-assets.mjs",
+    "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:types": "tsc --emitDeclarationOnly --outDir dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@serge-pro-dev/payload-plugins-shared": "workspace:^"
+  },
+  "devDependencies": {
+    "@payloadcms/plugin-ecommerce": "4.0.0-beta.12"
+  },
+  "peerDependencies": {
+    "@payloadcms/plugin-ecommerce": "^4.0.0-beta.12",
+    "payload": "^4.0.0-beta.12"
+  }
+}
