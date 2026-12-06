@@ -11,7 +11,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm build && changeset publish",
-    "release:beta": "pnpm build && changeset publish --tag beta"
+    "release:beta": "pnpm build && node scripts/publish.mjs --tag beta"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
