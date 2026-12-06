@@ -4,6 +4,9 @@ name: Release
 # - if there are changesets (.changeset/*.md), it opens or updates a "Version Packages" pull request;
 # - when that pull request is merged (or when a package version is not on npm yet),
 #   it builds and publishes the new versions to npm with the "beta" tag.
+#
+# Needs the repository secret Automation (Settings -> Secrets and variables -> Actions ->
+# Repository secrets): an npm granular token with Read and write for the whole @serge-pro-dev scope.
 
 on:
   push:
@@ -19,8 +22,16 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.Automation }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check the Automation secret
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The Automation secret is empty or missing. Add it in Settings -> Secrets and variables -> Actions -> Repository secrets."
+            exit 1
+          fi
       - uses: pnpm/action-setup@v4
         with:
           version: 11
@@ -33,10 +44,8 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      # Shows who npm logs in as; fails early and clearly when the NPM_TOKEN secret is missing.
+      # Shows who npm logs in as; fails early when the token is wrong or expired.
       - run: npm whoami
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - uses: changesets/action@v1
         with:
           version: pnpm version-packages
@@ -45,5 +54,3 @@ jobs:
           commit: 'chore: version packages'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
