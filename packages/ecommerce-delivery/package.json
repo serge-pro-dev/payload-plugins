@@ -1,6 +1,6 @@
 {
   "name": "@serge-pro-dev/payload-ecommerce-delivery",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Delivery for a Payload CMS 4 online shop: methods with prices, free delivery from an amount and countries, set in the admin panel; the cost goes into the payment.",
   "keywords": [
     "payload",
