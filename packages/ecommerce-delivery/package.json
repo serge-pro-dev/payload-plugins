@@ -1,7 +1,7 @@
 {
   "name": "@serge-pro-dev/payload-ecommerce-delivery",
   "version": "0.1.0-beta.0",
-  "description": "Optional delivery for Payload ecommerce (Payload CMS 4): delivery methods with prices and free-delivery thresholds edited in the admin panel, quote endpoint, resolver for payment adapters.",
+  "description": "Delivery for a Payload CMS 4 online shop: methods with prices, free delivery from an amount and countries, set in the admin panel; the cost goes into the payment.",
   "keywords": [
     "payload",
     "payloadcms",

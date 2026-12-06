@@ -2,8 +2,8 @@
 
 [Русская версия](./README.ru.md)
 
-YooKassa payment adapter for `@payloadcms/plugin-ecommerce` (Payload 4 beta).
-The buyer is redirected to the YooKassa payment page; the order is created by the YooKassa notification as soon as the payment succeeds (or when the buyer returns to the site, whichever comes first).
+Accept payments with YooKassa in a Payload CMS 4 online shop (`@payloadcms/plugin-ecommerce`).
+The buyer pays on the YooKassa page and returns to your site. The order is created as soon as the payment goes through, even if the buyer closes the page. Includes 54-FZ receipts, delivery and a check for stuck payments.
 
 ## Install
 

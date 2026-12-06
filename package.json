@@ -10,7 +10,8 @@
     "test": "vitest run",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build && changeset publish"
+    "release": "pnpm build && changeset publish",
+    "release:beta": "pnpm build && changeset publish --tag beta"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

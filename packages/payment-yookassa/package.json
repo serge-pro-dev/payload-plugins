@@ -1,7 +1,7 @@
 {
   "name": "@serge-pro-dev/payload-payment-yookassa",
   "version": "0.1.0-beta.0",
-  "description": "YooKassa payment adapter for @payloadcms/plugin-ecommerce (Payload CMS 4): redirect payments, 54-FZ receipts, webhook, UTM on the transaction.",
+  "description": "Accept payments with YooKassa in a Payload CMS 4 online shop: order created right after payment, 54-FZ receipts, delivery, check for stuck payments.",
   "keywords": [
     "payload",
     "payloadcms",

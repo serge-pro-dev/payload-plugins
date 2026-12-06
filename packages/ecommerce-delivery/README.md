@@ -2,9 +2,9 @@
 
 [Русская версия](./README.ru.md)
 
-Optional delivery for Payload ecommerce (Payload 4 beta). Delivery methods with a price, a free-delivery threshold and countries are edited in the admin panel. The delivery cost becomes part of the payment amount (and of the 54-FZ receipt in the YooKassa adapter).
+Delivery for a Payload CMS 4 online shop (`@payloadcms/plugin-ecommerce`). You set the delivery methods in the admin panel: a price, free delivery from a given amount, and the countries each one is available in. The buyer picks a method at checkout, the cost is added to the payment and goes into the 54-FZ receipt (in the YooKassa adapter).
 
-Not a plugin: it gives a settings global, an endpoint, a resolver for payment adapters and an order field. Without any active method the shop works without delivery.
+If no method is enabled, the shop works without delivery. Inside: a settings global, a quote endpoint for the storefront, a resolver for the payment adapter and an order field.
 
 ## Install
 
