@@ -69,8 +69,12 @@ for (const dir of readdirSync(packagesDir)) {
       { stdio: 'inherit', shell: isWindows },
     )
 
-    // changesets/action looks for this line to create the GitHub release.
-    console.log(`New tag: ${name}@${version}`)
+    // changesets/action pushes the tags it finds in these lines, so create them here
+    // (changeset publish did it; this script does not).
+    if (!dryRun) {
+      execFileSync('git', ['tag', `${name}@${version}`], { stdio: 'inherit' })
+      console.log(`New tag: ${name}@${version}`)
+    }
   } catch (error) {
     console.error(`! ${name}@${version} failed: ${error.message}`)
     failed.push(`${name}@${version}`)
