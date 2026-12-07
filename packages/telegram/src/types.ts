@@ -1,7 +1,5 @@
 import type { DeliveryMode } from '@serge-pro-dev/payload-plugins-shared/delivery'
-import type { AttributionTouch, AttributionTouchName } from '@serge-pro-dev/payload-plugins-shared/utm'
-
-import type { TelegramUTMMode } from './utm.js'
+import type { AttributionTouch } from '@serge-pro-dev/payload-plugins-shared/utm'
 
 export type TelegramConfig = {
   id?: string | null
@@ -11,7 +9,6 @@ export type TelegramConfig = {
   chatId?: string
   message?: string
   includeUTM?: boolean
-  utmAttribution?: TelegramUTMMode
 }
 
 export type TelegramSubmissionItem = {
@@ -39,6 +36,6 @@ export type TelegramJobInput = {
   /** Id of the notification row in the form; the index is the fallback. */
   notificationID?: string | null
   notificationIndex?: number
-  /** Attribution read from the visitor's cookies when the form was submitted. */
-  touches: Record<AttributionTouchName, AttributionTouch | null>
+  /** Attribution read from the visitor's cookie when the form was submitted. */
+  touch: AttributionTouch | null
 }

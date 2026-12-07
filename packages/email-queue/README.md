@@ -1,6 +1,6 @@
 # @serge-pro-dev/payload-plugin-email-queue
 
-[Русская версия](./README.ru.md)
+[![English](https://img.shields.io/badge/English-you%20are%20here-lightgrey)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D1%87%D0%B8%D1%82%D0%B0%D1%82%D1%8C-2ea44f)](./README.ru.md)
 
 Moves the emails of the **Payload CMS 4** form builder plugin into Payload Jobs.
 

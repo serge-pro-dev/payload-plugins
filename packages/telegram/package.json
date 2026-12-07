@@ -1,6 +1,6 @@
 {
   "name": "@serge-pro-dev/payload-plugin-telegram",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Telegram notifications for Payload CMS 4 form builder submissions, with UTM data and optional queue delivery.",
   "keywords": [
     "payload",

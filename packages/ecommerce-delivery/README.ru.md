@@ -1,6 +1,6 @@
 # @serge-pro-dev/payload-ecommerce-delivery
 
-[English version](./README.md)
+[![English](https://img.shields.io/badge/English-read-2ea44f)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D0%B2%D1%8B%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C-lightgrey)](./README.ru.md)
 
 Доставка для интернет-магазина на Payload CMS 4 (`@payloadcms/plugin-ecommerce`). Способы доставки — с ценой, бесплатной доставкой от нужной суммы и списком стран — вы задаёте в админке. Покупатель выбирает способ при оформлении заказа, стоимость добавляется к оплате и попадает в чек по 54-ФЗ (в адаптере ЮKassa).
 

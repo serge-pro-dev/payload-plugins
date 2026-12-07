@@ -1,6 +1,6 @@
 # @serge-pro-dev/payload-plugin-telegram
 
-[Русская версия](./README.ru.md)
+[![English](https://img.shields.io/badge/English-you%20are%20here-lightgrey)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D1%87%D0%B8%D1%82%D0%B0%D1%82%D1%8C-2ea44f)](./README.ru.md)
 
 Sends a Telegram message when a **Payload CMS 4** form (form builder plugin) is submitted.
 Several notifications per form are possible (different bots or chats).
@@ -34,7 +34,7 @@ Then run `pnpm payload generate:types`. Queue delivery is optional:
 | Enabled | On by default. Switch off to pause the notification without deleting it |
 | Telegram Bot Token / Chat ID | Bot and destination (both required) |
 | Message | Message template |
-| Send UTM / UTM Attribution | Add UTM data: First Touch, Last Touch or Both |
+| Send UTM | Add the UTM data of the visitor's first campaign visit |
 
 ## Message template
 
@@ -42,13 +42,11 @@ Then run `pnpm payload generate:types`. Queue delivery is optional:
 - `{{*}}` — all answers, `{{*:table}}` — all answers as a formatted list.
 - UTM (when **Send UTM** is on): `{{utm.source}}`, `{{utm.medium}}`, `{{utm.campaign}}`,
   `{{utm.term}}`, `{{utm.content}}`, `{{utm.landing_page}}`, `{{utm.referrer}}` and the click IDs
-  `{{utm.gclid}}`, `{{utm.yclid}}`, `{{utm.fbclid}}`, `{{utm.msclkid}}`. With **Both** use
-  `{{utm.first.source}}` and `{{utm.last.source}}`.
+  `{{utm.gclid}}`, `{{utm.yclid}}`, `{{utm.fbclid}}`, `{{utm.msclkid}}`.
 - If the template has no `{{utm.*}}` placeholder, a UTM block is appended automatically.
 - Plain text, up to 4096 characters (longer messages are cut).
 
-UTM is read from the `utm_first_touch` / `utm_last_touch` cookies, which something on the site must
-write: `<UtmTracker />` from `@serge-pro-dev/payload-plugins-shared/utm/next`, the
+UTM is read from the `utm_first_touch` cookie, which something on the site must write: `<UtmTracker />` from `@serge-pro-dev/payload-plugins-shared/utm/next`, the
 [analytics plugin](https://github.com/serge-pro-dev/payload-plugins) or your own script.
 
 ## Options

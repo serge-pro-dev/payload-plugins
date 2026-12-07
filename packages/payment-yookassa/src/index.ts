@@ -78,16 +78,25 @@ export const createYooKassa = (
 
   const baseFields: Field[] = [
     {
-      name: 'paymentID',
-      type: 'text',
-      label: l('YooKassa payment ID', 'ID платежа ЮKassa'),
-      index: true,
-    },
-    {
-      name: 'status',
-      type: 'text',
-      label: l('YooKassa status', 'Статус в ЮKassa'),
-      admin: { readOnly: true },
+      type: 'row',
+      fields: [
+        {
+          name: 'paymentID',
+          type: 'text',
+          label: l('YooKassa payment ID', 'ID платежа ЮKassa'),
+          index: true,
+        },
+        {
+          name: 'status',
+          type: 'text',
+          label: l('YooKassa status', 'Статус в ЮKassa'),
+        },
+        {
+          name: 'paidWith',
+          type: 'text',
+          label: l('Paid with', 'Чем оплачено'),
+        },
+      ],
     },
     {
       name: 'cancellation',
@@ -100,11 +109,22 @@ export const createYooKassa = (
           siblingData?.status === 'canceled' || Boolean(siblingData?.cancellation?.reason),
       },
       fields: [
-        { name: 'reason', type: 'text', label: l('Reason', 'Причина') },
-        { name: 'party', type: 'text', label: l('Initiated by', 'Кто отменил') },
+        {
+          type: 'row',
+          fields: [
+            { name: 'reason', type: 'text', label: l('Reason', 'Причина') },
+            { name: 'party', type: 'text', label: l('Initiated by', 'Кто отменил') },
+          ],
+        },
       ],
     },
-    { name: 'shippingAddress', type: 'json', label: l('Shipping address', 'Адрес доставки') },
+    {
+      // The readable address is on the order; this copy is what the order is created from.
+      type: 'collapsible',
+      label: l('Technical data: shipping address', 'Технические данные: адрес доставки'),
+      admin: { initCollapsed: true },
+      fields: [{ name: 'shippingAddress', type: 'json', label: l('Shipping address', 'Адрес доставки') }],
+    },
     {
       name: 'delivery',
       type: 'group',
@@ -115,35 +135,31 @@ export const createYooKassa = (
         condition: (_data, siblingData) => Boolean(siblingData?.delivery?.methodID),
       },
       fields: [
-        { name: 'title', type: 'text', label: l('Delivery method', 'Способ доставки') },
         {
-          name: 'amount',
-          type: 'number',
-          label: l('Delivery cost (minor units)', 'Стоимость доставки (в копейках)'),
+          type: 'row',
+          fields: [
+            { name: 'title', type: 'text', label: l('Delivery method', 'Способ доставки') },
+            {
+              name: 'amount',
+              type: 'number',
+              label: l('Delivery cost (minor units)', 'Стоимость доставки (в копейках)'),
+            },
+          ],
         },
         { name: 'methodID', type: 'text', label: l('Delivery method ID', 'ID способа доставки') },
         { name: 'details', type: 'json', label: l('Details', 'Детали') },
       ],
-    },
-    {
-      name: 'utm',
-      type: 'json',
-      label: 'UTM',
-      admin: {
-        // Only when the visitor allowed attribution cookies.
-        condition: (_data, siblingData) =>
-          typeof siblingData?.utm === 'object' &&
-          siblingData.utm !== null &&
-          Object.keys(siblingData.utm).length > 0,
-      },
     },
   ]
 
   const group = {
     name: NAME,
     type: 'group',
+    label: l('YooKassa', 'ЮKassa'),
     ...props.groupOverrides,
     admin: {
+      // Filled by the server (payment id, status, address, delivery, UTM): not for hand editing.
+      readOnly: true,
       condition: (data: Record<string, unknown> | undefined) => data?.paymentMethod === NAME,
       ...props.groupOverrides?.admin,
     },

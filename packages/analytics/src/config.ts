@@ -189,8 +189,8 @@ export const createAnalyticsGlobal = (): GlobalConfig => ({
           defaultValue: false,
           admin: {
             description: l(
-              'Stores UTM parameters (utm_source, utm_medium, utm_campaign, utm_term, utm_content) and advertising click IDs (gclid, yclid, fbclid, msclkid) in two browser cookies: utm_first_touch (first tracked source) and utm_last_touch (most recent tracked source).',
-              'Сохраняет UTM-параметры (utm_source, utm_medium, utm_campaign, utm_term, utm_content) и рекламные идентификаторы кликов (gclid, yclid, fbclid, msclkid) в двух cookie браузера: utm_first_touch (первый отслеженный источник) и utm_last_touch (последний отслеженный источник).',
+              'Stores UTM parameters (utm_source, utm_medium, utm_campaign, utm_term, utm_content) and advertising click IDs (gclid, yclid, fbclid, msclkid) in one browser cookie, utm_first_touch: the first tracked source. It is written once and later visits do not overwrite it.',
+              'Сохраняет UTM-параметры (utm_source, utm_medium, utm_campaign, utm_term, utm_content) и рекламные идентификаторы кликов (gclid, yclid, fbclid, msclkid) в одном cookie браузера, utm_first_touch: первый отслеженный источник. Cookie пишется один раз, последующие визиты его не перезаписывают.',
             ),
           },
         },

@@ -50,7 +50,8 @@ declare global {
 export const CONSENT_CHANGE_EVENT = 'consent:change'
 export const CONSENT_OPEN_EVENT = 'consent:open'
 
-// Written by the UTM writer (shared/utm). They count as "analytics".
+// Written by the UTM writer (shared/utm). It counts as "analytics".
+// utm_last_touch was written by earlier versions; it is removed too if a visitor still has it.
 const UTM_COOKIES = ['utm_first_touch', 'utm_last_touch']
 
 const writeCookie = (name: string, value: string, days: number) => {

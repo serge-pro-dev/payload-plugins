@@ -175,7 +175,7 @@ const findExisting = async (
 type DeliverArgs = {
   form: Bitrix24FormConfig
   submissionData: Bitrix24SubmissionItem[]
-  /** Attribution touch that was selected for this form, or null. */
+  /** Attribution of the visitor (first campaign visit), or null. */
   touch: AttributionTouch | null
   /** Set for queued deliveries: enables duplicate protection. */
   originID?: string
@@ -362,12 +362,9 @@ export const createSendBitrix24Lead = (
         if (!isActive(row)) continue
 
         try {
-          // Read the selected attribution cookie now: a queued job has no cookies.
+          // Read the attribution cookie now: a queued job has no cookies.
           const touch = row.bitrix24SendUTM
-            ? readAttributionTouch(
-                req.headers.get('cookie'),
-                row.bitrix24UTMAttribution === 'last_touch' ? 'last_touch' : 'first_touch',
-              )
+            ? readAttributionTouch(req.headers.get('cookie'))
             : null
 
           if (delivery === 'queue') {

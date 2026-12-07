@@ -8,7 +8,7 @@ on top of the same contracts.
 
 | Module | What it is |
 |---|---|
-| `/utm` | UTM cookie contract, server reader, browser script; `/utm/next` has the `<UtmTracker />` component |
+| `/utm` | UTM cookie contract (one cookie, the first campaign visit), server reader, browser script; `/utm/next` has the `<UtmTracker />` component; `/utm/fields` has the read-only "Traffic source" tab of a transaction |
 | `/delivery` | "sync" or "queue" (Payload Jobs) delivery of form notifications |
 | `/consent` | Consent cookie contract, rules and default texts; `/consent/client` is the browser runtime, `/consent/next` the cached settings reader |
 | `/enabled` | The "Enabled" checkbox of integrations |

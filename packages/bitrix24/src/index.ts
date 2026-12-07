@@ -100,24 +100,9 @@ const bitrix24Fields: Field[] = [
             defaultValue: false,
             admin: {
               description: l(
-                'Send UTM attribution data to the standard UTM fields in Bitrix24.',
-                'Отправляет данные UTM-атрибуции в стандартные UTM-поля Bitrix24.',
+                'Send the UTM data of the visitor’s first campaign visit to the standard UTM fields in Bitrix24.',
+                'Отправляет UTM-данные первого перехода посетителя в стандартные UTM-поля Bitrix24.',
               ),
-            },
-            access,
-          },
-          {
-            name: 'bitrix24UTMAttribution',
-            type: 'radio',
-            label: l('UTM Attribution', 'Атрибуция UTM'),
-            defaultValue: 'first_touch',
-            options: [
-              { label: l('First Touch', 'Первое касание'), value: 'first_touch' },
-              { label: l('Last Touch', 'Последнее касание'), value: 'last_touch' },
-            ],
-            admin: {
-              layout: 'horizontal',
-              condition: (_, siblingData) => siblingData?.bitrix24SendUTM === true,
             },
             access,
           },

@@ -20,8 +20,11 @@
 
 export const UTM_CONTRACT_VERSION = 1
 
-export const DEFAULT_FIRST_TOUCH_COOKIE = 'utm_first_touch'
-export const DEFAULT_LAST_TOUCH_COOKIE = 'utm_last_touch'
+/**
+ * The one attribution cookie: the first campaign visit of the visitor. It is written once and
+ * never overwritten. (Earlier versions also wrote "utm_last_touch"; nothing reads it any more.)
+ */
+export const DEFAULT_UTM_COOKIE = 'utm_first_touch'
 export const DEFAULT_COOKIE_LIFETIME_DAYS = 60
 
 export const ATTRIBUTION_PARAMS = [
@@ -45,8 +48,6 @@ export const MAX_URL_LENGTH = 300
 export const MAX_COOKIE_LENGTH = 3500
 
 export type AttributionParam = (typeof ATTRIBUTION_PARAMS)[number]
-export type AttributionTouchName = 'first_touch' | 'last_touch'
-
 export type AttributionTouch = Partial<Record<AttributionParam, string>> & {
   landing_page?: string
   referrer?: string

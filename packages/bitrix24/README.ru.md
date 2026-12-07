@@ -1,6 +1,6 @@
 # @serge-pro-dev/payload-plugin-bitrix24
 
-[English version](./README.md)
+[![English](https://img.shields.io/badge/English-read-2ea44f)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D0%B2%D1%8B%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C-lightgrey)](./README.ru.md)
 
 Отправляет заявки форм **Payload CMS 4** (плагин form builder) в **Bitrix24 CRM** через входящий
 вебхук. Настройки хранятся отдельно для каждой формы.
@@ -52,7 +52,7 @@ plugins: [formBuilderPlugin(/* ... */), bitrix24Plugin()]
 | Bitrix24 Webhook URL | Входящий вебхук портала (обязательное) |
 | CRM Entity Type | Lead (по умолчанию) или Deal |
 | Automatically map standard fields | Автоматическое сопоставление стандартных полей |
-| Send UTM / UTM Attribution | Передача UTM, First Touch или Last Touch |
+| Send UTM | Передача UTM-данных первого перехода посетителя |
 | Additional Settings | Ручное сопоставление полей |
 
 ### Автоматическое сопоставление
@@ -68,7 +68,7 @@ plugins: [formBuilderPlugin(/* ... */), bitrix24Plugin()]
 
 ### UTM
 
-Плагин читает cookie `utm_first_touch` / `utm_last_touch` и заполняет `UTM_SOURCE`,
+Плагин читает cookie `utm_first_touch` и заполняет `UTM_SOURCE`,
 `UTM_MEDIUM`, `UTM_CAMPAIGN`, `UTM_CONTENT`, `UTM_TERM`. Отсутствие cookie не считается ошибкой.
 
 Плагин только **читает** cookie. Записывать её должно что-то на сайте: `<UtmTracker />` из

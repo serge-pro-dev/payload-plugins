@@ -1,6 +1,6 @@
 # @serge-pro-dev/payload-plugin-email-queue
 
-[English version](./README.md)
+[![English](https://img.shields.io/badge/English-read-2ea44f)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D0%B2%D1%8B%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C-lightgrey)](./README.ru.md)
 
 Переносит письма плагина form builder для **Payload CMS 4** в Payload Jobs.
 

@@ -8,10 +8,9 @@ import {
 } from '@serge-pro-dev/payload-plugins-shared/delivery'
 import { isEnabled } from '@serge-pro-dev/payload-plugins-shared/enabled'
 import {
-  readAttribution,
+  readAttributionTouch,
   sanitizeTouch,
   type AttributionTouch,
-  type AttributionTouchName,
 } from '@serge-pro-dev/payload-plugins-shared/utm'
 import type { CollectionAfterChangeHook, TaskConfig } from 'payload'
 
@@ -22,11 +21,9 @@ import type {
   TelegramPluginOptions,
   TelegramSubmissionItem,
 } from './types.js'
-import { getTelegramUTMFromTouches } from './utm.js'
+import { getTelegramUTMFromTouch } from './utm.js'
 
 export const TELEGRAM_TASK_SLUG = 'sendTelegramNotification'
-
-type Touches = Record<AttributionTouchName, AttributionTouch | null>
 
 type SendResult = { ok: true } | { ok: false; reason: string; retryable: boolean }
 
@@ -37,23 +34,21 @@ const getErrorMessage = (error: unknown) =>
   error instanceof Error ? `${error.name}: ${error.message}` : 'Unknown error'
 
 // Cookies are untrusted, and queued input is re-validated as well.
-const touchesFromInput = (value: unknown): Touches => {
-  const raw =
-    value && typeof value === 'object'
-      ? (value as Partial<Record<AttributionTouchName, unknown>>)
-      : {}
+// Jobs queued by earlier versions carry { touches: { first_touch } } instead of { touch }.
+const touchFromInput = (input: { touch?: unknown; touches?: unknown }): AttributionTouch | null => {
+  const legacy =
+    input.touches && typeof input.touches === 'object'
+      ? (input.touches as { first_touch?: unknown }).first_touch
+      : undefined
 
-  return {
-    first_touch: sanitizeTouch(raw.first_touch),
-    last_touch: sanitizeTouch(raw.last_touch),
-  }
+  return sanitizeTouch(input.touch ?? legacy)
 }
 
 const buildTelegramMessage = (
   config: TelegramConfig,
   submissionData: TelegramSubmissionItem[],
   formFields: TelegramFormField[],
-  touches: Touches,
+  touch: AttributionTouch | null,
 ): string => {
   const values = Object.fromEntries(
     submissionData.map(({ field, value }) => [field, String(value ?? '')]),
@@ -70,9 +65,7 @@ const buildTelegramMessage = (
     .join('\n')
 
   // Placeholders look like {{utm.source}}; without any of them a UTM block is appended.
-  const utm = config.includeUTM
-    ? getTelegramUTMFromTouches(touches, config.utmAttribution ?? 'first_touch')
-    : null
+  const utm = config.includeUTM ? getTelegramUTMFromTouch(touch) : null
 
   const templateValues = utm ? { ...values, ...utm.values } : values
   const template = config.message ?? ''
@@ -174,7 +167,7 @@ export const createSendTelegramNotification = (
         (form as unknown as { fields?: TelegramFormField[] }).fields || []
 
       // Read once; for queued jobs it is stored in the job input.
-      const touches = readAttribution(req.headers.get('cookie'))
+      const touch = readAttributionTouch(req.headers.get('cookie'))
 
       const pending: Promise<void>[] = []
 
@@ -191,7 +184,7 @@ export const createSendTelegramNotification = (
                 formID,
                 notificationID: config.id ?? null,
                 notificationIndex: index,
-                touches,
+                touch,
               } satisfies TelegramJobInput,
               queue,
             )
@@ -208,7 +201,7 @@ export const createSendTelegramNotification = (
           config,
           submission.submissionData || [],
           formFields,
-          touches,
+          touch,
         )
 
         pending.push(
@@ -253,7 +246,7 @@ export const createTelegramTask = (
       { name: 'formID', type: 'json', required: true },
       { name: 'notificationID', type: 'text' },
       { name: 'notificationIndex', type: 'number' },
-      { name: 'touches', type: 'json' },
+      { name: 'touch', type: 'json' },
     ],
     outputSchema: [{ name: 'status', type: 'text' }],
     retries: DEFAULT_RETRIES,
@@ -301,7 +294,7 @@ export const createTelegramTask = (
         config,
         (submission as unknown as { submissionData?: TelegramSubmissionItem[] }).submissionData || [],
         (form as unknown as { fields?: TelegramFormField[] }).fields || [],
-        touchesFromInput(input.touches),
+        touchFromInput(input as { touch?: unknown; touches?: unknown }),
       )
 
       const result = await sendTelegramMessage(config, text, timeoutMs)

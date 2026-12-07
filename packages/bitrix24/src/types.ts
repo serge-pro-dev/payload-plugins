@@ -27,7 +27,6 @@ export type Bitrix24RowConfig = {
   bitrix24EntityType?: Bitrix24EntityType
   bitrix24AutoMapFields?: boolean
   bitrix24SendUTM?: boolean
-  bitrix24UTMAttribution?: 'first_touch' | 'last_touch'
   bitrix24FieldMappings?: Bitrix24FieldMapping[]
 }
 
@@ -64,6 +63,6 @@ export type Bitrix24JobInput = {
   /** Id of the integration row; the index is the fallback. */
   rowID?: string | null
   rowIndex?: number
-  /** Attribution touch read from the visitor's cookies when the form was submitted. */
+  /** Attribution read from the visitor's cookie when the form was submitted. */
   touch: AttributionTouch | null
 }

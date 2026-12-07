@@ -3,6 +3,7 @@ import { commitTransaction, initTransaction, killTransaction } from 'payload'
 
 import type { YooKassaPayment } from './api.js'
 import { snapshotItems } from './confirm.js'
+import { describePaymentMethod } from './paymentMethod.js'
 import { validateSettlement } from './settlement.js'
 import type { ResolvedConfig } from './types.js'
 import { getDocumentID, isRecord, normalizeEmail } from './utils.js'
@@ -187,10 +188,13 @@ export const applyPayment = async ({
   const cancellationDetails = payment.cancellation_details
   const cancel = payment.status === 'canceled' && transaction.status === 'pending'
 
+  const paidWith = describePaymentMethod(payment.payment_method)
+
   const statusChanged = provider.status !== payment.status
   const reasonMissing = payment.status === 'canceled' && !isRecord(provider.cancellation)
+  const methodChanged = Boolean(paidWith) && provider.paidWith !== paidWith
 
-  if (statusChanged || reasonMissing || cancel) {
+  if (statusChanged || reasonMissing || methodChanged || cancel) {
     await payload.update({
       collection: transactionsSlug as never,
       id: transaction.id as number | string,
@@ -198,6 +202,7 @@ export const applyPayment = async ({
         yookassa: {
           ...provider,
           status: payment.status,
+          ...(paidWith ? { paidWith } : {}),
           ...(cancellationDetails
             ? {
                 cancellation: {

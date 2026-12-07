@@ -1,10 +1,12 @@
 # @serge-pro-dev/payload-plugin-analytics
 
-[English version](./README.md)
+[![English](https://img.shields.io/badge/English-read-2ea44f)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D0%B2%D1%8B%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C-lightgrey)](./README.ru.md)
 
-Глобал Payload 4 (**Analytics Settings**), который добавляет на сайт на Next.js аналитику без
-правок кода: теги Google, свои скрипты и пиксели, UTM-cookie. У каждой группы скриптов есть
-категория согласия, которую учитывает плагин consent.
+Подключает аналитику к сайту на Next.js из админки Payload: тег Google, свои скрипты и пиксели, UTM-метки.
+Настройки находятся в разделе **Analytics Settings**. Для каждой группы скриптов можно выбрать
+категорию согласия, её учитывает плагин consent.
+
+Код сайта придётся изменить один раз, при установке. Дальше всё меняется в админке.
 
 ![Analytics Settings](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/analytics/docs/banner.png)
 
@@ -51,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 | Компонент | Что выводит |
 |---|---|
 | `AnalyticsHead` | пользовательские `<script>` с размещением в head |
-| `Analytics` | Google tag и writer UTM |
+| `Analytics` | Google tag и запись UTM-меток |
 | `AnalyticsBody` | пользовательские `<script>` перед `</body>` и все блоки `<noscript>` |
 
 ## Возможности
@@ -61,8 +63,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 - **Custom JavaScript**: вставка сниппетов провайдеров. Теги `<script>` (inline и внешние,
   атрибуты `data-*` сохраняются) выводятся в `<head>` или перед `</body>`; запасные `<noscript>` и
   пиксели всегда выводятся в конце `<body>`. Остальная разметка игнорируется.
-- **UTM-трекинг**: пишет cookie `utm_first_touch` / `utm_last_touch`, которые читают плагины
-  Telegram и Bitrix24. Срок хранения 1–365 дней.
+- **UTM-трекинг**: пишет одну cookie `utm_first_touch` (первый переход по рекламе, не
+  перезаписывается), которую читают плагины Telegram, Bitrix24 и YooKassa. Срок хранения 1–365 дней.
 - **Категории согласия**: каждая группа (Google tag, свои скрипты, UTM) может быть *не
   требуется*, *аналитика* или *маркетинг*. Они ждут согласия, когда
   [плагин consent](https://github.com/serge-pro-dev/payload-plugins) работает в режиме Notice или

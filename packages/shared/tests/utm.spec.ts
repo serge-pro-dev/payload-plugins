@@ -1,12 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 
-import {
-  getUtmTrackerScript,
-  readAttribution,
-  readAttributionTouch,
-  sanitizeTouch,
-} from '../src/utm'
+import { getUtmTrackerScript, readAttributionTouch, sanitizeTouch } from '../src/utm'
 
 const clearCookies = () => {
   document.cookie.split(';').forEach((item) => {
@@ -53,27 +48,24 @@ describe('readAttributionTouch', () => {
   const encode = (value: unknown) => encodeURIComponent(JSON.stringify(value))
 
   it('returns null for missing, malformed or oversized cookies', () => {
-    expect(readAttributionTouch(null, 'first_touch')).toBeNull()
-    expect(readAttributionTouch('a=b', 'first_touch')).toBeNull()
-    expect(readAttributionTouch('utm_first_touch=%E0%A4%A', 'first_touch')).toBeNull()
-    expect(readAttributionTouch('utm_first_touch=not-json', 'first_touch')).toBeNull()
-    expect(readAttributionTouch(`utm_first_touch=${'a'.repeat(5000)}`, 'first_touch')).toBeNull()
+    expect(readAttributionTouch(null)).toBeNull()
+    expect(readAttributionTouch('a=b')).toBeNull()
+    expect(readAttributionTouch('utm_first_touch=%E0%A4%A')).toBeNull()
+    expect(readAttributionTouch('utm_first_touch=not-json')).toBeNull()
+    expect(readAttributionTouch(`utm_first_touch=${'a'.repeat(5000)}`)).toBeNull()
   })
 
-  it('reads the requested touch from a header with several cookies', () => {
+  it('reads the cookie from a header with several cookies and ignores utm_last_touch', () => {
     const header = `a=1; utm_first_touch=${encode({ utm_source: 'g' })}; utm_last_touch=${encode({ utm_source: 'b' })}`
 
-    expect(readAttributionTouch(header, 'first_touch')).toEqual({ utm_source: 'g' })
-    expect(readAttribution(header).last_touch).toEqual({ utm_source: 'b' })
+    expect(readAttributionTouch(header)).toEqual({ utm_source: 'g' })
   })
 
-  it('supports custom cookie names and ignores invalid ones', () => {
-    const header = `my_first=${encode({ utm_source: 'x' })}`
+  it('supports a custom cookie name and ignores an invalid one', () => {
+    const header = `my_utm=${encode({ utm_source: 'x' })}`
 
-    expect(readAttributionTouch(header, 'first_touch', { firstTouchCookie: 'my_first' })).toEqual({
-      utm_source: 'x',
-    })
-    expect(readAttributionTouch(header, 'first_touch', { firstTouchCookie: 'bad name;' })).toBeNull()
+    expect(readAttributionTouch(header, { cookie: 'my_utm' })).toEqual({ utm_source: 'x' })
+    expect(readAttributionTouch(header, { cookie: 'bad name;' })).toBeNull()
   })
 })
 
@@ -89,41 +81,34 @@ describe('getUtmTrackerScript (browser round trip)', () => {
     expect(document.cookie).toBe('')
   })
 
-  it('writes both cookies readable by the server reader, without the query string', () => {
+  it('writes one cookie readable by the server reader, without the query string', () => {
     visit('/landing?utm_source=google&utm_medium=cpc&gclid=abc&email=a@b.c')
 
-    const touches = readAttribution(document.cookie)
+    const touch = readAttributionTouch(document.cookie)
 
-    expect(touches.first_touch).toMatchObject({
-      utm_source: 'google',
-      utm_medium: 'cpc',
-      gclid: 'abc',
-    })
-    expect(touches.first_touch?.landing_page).toMatch(/\/landing$/)
+    expect(touch).toMatchObject({ utm_source: 'google', utm_medium: 'cpc', gclid: 'abc' })
+    expect(touch?.landing_page).toMatch(/\/landing$/)
     expect(document.cookie).not.toContain('email')
-    expect(touches.last_touch).toEqual(touches.first_touch)
+    expect(document.cookie).not.toContain('utm_last_touch')
   })
 
-  it('keeps the first touch and updates the last touch', () => {
+  it('keeps the first visit: a later campaign visit does not overwrite it', () => {
     visit('/a?utm_source=google')
     visit('/b?utm_source=bing')
 
-    const touches = readAttribution(document.cookie)
-
-    expect(touches.first_touch?.utm_source).toBe('google')
-    expect(touches.last_touch?.utm_source).toBe('bing')
+    expect(readAttributionTouch(document.cookie)?.utm_source).toBe('google')
   })
 
-  it('uses custom cookie names', () => {
-    visit('/a?utm_source=google', { firstTouchCookie: 'ft', lastTouchCookie: 'lt' })
+  it('uses a custom cookie name', () => {
+    visit('/a?utm_source=google', { cookie: 'my_utm' })
 
-    expect(readAttributionTouch(document.cookie, 'first_touch', { firstTouchCookie: 'ft' })).toMatchObject({
+    expect(readAttributionTouch(document.cookie, { cookie: 'my_utm' })).toMatchObject({
       utm_source: 'google',
     })
-    expect(readAttributionTouch(document.cookie, 'first_touch')).toBeNull()
+    expect(readAttributionTouch(document.cookie)).toBeNull()
   })
 
   it('never produces a script that can close an inline <script> tag', () => {
-    expect(getUtmTrackerScript({ firstTouchCookie: '</script>' })).not.toContain('</script>')
+    expect(getUtmTrackerScript({ cookie: '</script>' })).not.toContain('</script>')
   })
 })

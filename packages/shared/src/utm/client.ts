@@ -1,8 +1,7 @@
 import {
   ATTRIBUTION_PARAMS,
   DEFAULT_COOKIE_LIFETIME_DAYS,
-  DEFAULT_FIRST_TOUCH_COOKIE,
-  DEFAULT_LAST_TOUCH_COOKIE,
+  DEFAULT_UTM_COOKIE,
   MAX_COOKIE_LENGTH,
   MAX_URL_LENGTH,
   MAX_VALUE_LENGTH,
@@ -13,20 +12,17 @@ import {
 export type UtmTrackerOptions = {
   /** Whole days, 1-365. Defaults to 60. */
   cookieLifetimeDays?: number
-  /** Defaults to "utm_first_touch". */
-  firstTouchCookie?: string
-  /** Defaults to "utm_last_touch". */
-  lastTouchCookie?: string
+  /** Name of the attribution cookie. Defaults to "utm_first_touch". */
+  cookie?: string
 }
 
 const SECONDS_IN_DAY = 24 * 60 * 60
 
 /**
- * Returns the browser script that writes the attribution cookies.
+ * Returns the browser script that writes the attribution cookie.
  * Framework-agnostic: put the result into an inline <script>.
  *
- * - first touch cookie is written once and never overwritten,
- * - last touch cookie is updated whenever a campaign parameter is present,
+ * - the cookie holds the first campaign visit: it is written once and never overwritten,
  * - nothing is written for visits without campaign parameters,
  * - landing_page and referrer are stored without query strings (they may
  *   contain personal data) and dropped first if the cookie gets too large.
@@ -48,12 +44,7 @@ export function getUtmTrackerScript(options: UtmTrackerOptions = {}): string {
     maxValueLength: MAX_VALUE_LENGTH,
     maxUrlLength: MAX_URL_LENGTH,
     maxCookieLength: MAX_COOKIE_LENGTH,
-    firstTouchCookie: isValidCookieName(options.firstTouchCookie)
-      ? options.firstTouchCookie
-      : DEFAULT_FIRST_TOUCH_COOKIE,
-    lastTouchCookie: isValidCookieName(options.lastTouchCookie)
-      ? options.lastTouchCookie
-      : DEFAULT_LAST_TOUCH_COOKIE,
+    cookie: isValidCookieName(options.cookie) ? options.cookie : DEFAULT_UTM_COOKIE,
   }
 
   // Every value is a number or a validated name; "<" is escaped anyway so the
@@ -62,6 +53,12 @@ export function getUtmTrackerScript(options: UtmTrackerOptions = {}): string {
 
   return `(function (cfg) {
   try {
+    var hasCookie = document.cookie.split(';').some(function (item) {
+      return item.trim().indexOf(cfg.cookie + '=') === 0;
+    });
+
+    if (hasCookie) return;
+
     var params = new URLSearchParams(window.location.search);
     var touch = { v: cfg.version };
     var found = false;
@@ -102,15 +99,7 @@ export function getUtmTrackerScript(options: UtmTrackerOptions = {}): string {
 
     if (window.location.protocol === 'https:') attributes += '; Secure';
 
-    var hasFirstTouch = document.cookie.split(';').some(function (item) {
-      return item.trim().indexOf(cfg.firstTouchCookie + '=') === 0;
-    });
-
-    if (!hasFirstTouch) {
-      document.cookie = cfg.firstTouchCookie + '=' + encoded + attributes;
-    }
-
-    document.cookie = cfg.lastTouchCookie + '=' + encoded + attributes;
+    document.cookie = cfg.cookie + '=' + encoded + attributes;
   } catch (e) {}
 })(${json});`
 }

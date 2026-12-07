@@ -1,6 +1,6 @@
 # @serge-pro-dev/payload-plugin-bitrix24
 
-[Русская версия](./README.ru.md)
+[![English](https://img.shields.io/badge/English-you%20are%20here-lightgrey)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D1%87%D0%B8%D1%82%D0%B0%D1%82%D1%8C-2ea44f)](./README.ru.md)
 
 Sends **Payload CMS 4** form submissions (form builder plugin) to **Bitrix24 CRM** through an
 incoming webhook. Settings are stored per form.
@@ -53,7 +53,7 @@ Open a form → block **Bitrix24** → **+ Add Bitrix24 Integration** (one integ
 | Bitrix24 Webhook URL | Incoming webhook of the portal (required) |
 | CRM Entity Type | Lead (default) or Deal |
 | Automatically map standard fields | Map standard field names automatically |
-| Send UTM / UTM Attribution | Send UTM data, First Touch or Last Touch |
+| Send UTM | Send the UTM data of the visitor's first campaign visit |
 | Additional Settings | Manual field mapping |
 
 ### Automatic mapping
@@ -69,7 +69,7 @@ needs a saved webhook. Manual mappings win over automatic ones.
 
 ### UTM
 
-Reads the `utm_first_touch` / `utm_last_touch` cookie and fills `UTM_SOURCE`, `UTM_MEDIUM`,
+Reads the `utm_first_touch` cookie and fills `UTM_SOURCE`, `UTM_MEDIUM`,
 `UTM_CAMPAIGN`, `UTM_CONTENT`, `UTM_TERM`. A missing cookie is not an error.
 
 The plugin only **reads** the cookie. Something on the site has to write it:

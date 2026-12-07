@@ -1,10 +1,12 @@
 # @serge-pro-dev/payload-plugin-analytics
 
-[Русская версия](./README.ru.md)
+[![English](https://img.shields.io/badge/English-you%20are%20here-lightgrey)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D1%87%D0%B8%D1%82%D0%B0%D1%82%D1%8C-2ea44f)](./README.ru.md)
 
-A Payload 4 global (**Analytics Settings**) that adds analytics to a Next.js site without code
-changes: Google tags, your own scripts and pixels, and UTM attribution cookies. Every group of
-scripts has a consent category that the consent plugin respects.
+Adds analytics to a Next.js site from the Payload admin panel: Google tag, your own scripts and
+pixels, and UTM tags. The settings are in **Analytics Settings**. Each group of scripts has a
+consent category, which the consent plugin respects.
+
+You change the site code once, during installation. After that everything is done in the admin panel.
 
 ![Analytics Settings](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/analytics/docs/banner.png)
 
@@ -51,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 | Component | Renders |
 |---|---|
 | `AnalyticsHead` | custom `<script>` tags placed in the head |
-| `Analytics` | Google tag and the UTM writer |
+| `Analytics` | Google tag and the script that saves UTM tags |
 | `AnalyticsBody` | custom `<script>` tags placed before `</body>` and all `<noscript>` blocks |
 
 ## Features
@@ -61,8 +63,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 - **Custom JavaScript**: paste provider snippets. `<script>` tags (inline and external, `data-*`
   attributes kept) go to `<head>` or before `</body>`; `<noscript>` fallbacks and tracking pixels
   always go to the end of `<body>`. Other markup is ignored.
-- **UTM tracking**: writes the `utm_first_touch` / `utm_last_touch` cookies that the Telegram and
-  Bitrix24 plugins read. Lifetime 1–365 days.
+- **UTM tracking**: writes one `utm_first_touch` cookie (the first campaign visit, never
+  overwritten) that the Telegram, Bitrix24 and YooKassa plugins read. Lifetime 1–365 days.
 - **Consent categories**: each group (Google tag, custom scripts, UTM) can be *not required*,
   *analytics* or *marketing*. They wait for consent when the
   [consent plugin](https://github.com/serge-pro-dev/payload-plugins) runs in Notice or Opt-in

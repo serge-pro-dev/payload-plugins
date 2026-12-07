@@ -1,5 +1,5 @@
 import type { PaymentAdapter } from '@payloadcms/plugin-ecommerce/types'
-import { readAttribution } from '@serge-pro-dev/payload-plugins-shared/utm'
+import { attributionData } from '@serge-pro-dev/payload-plugins-shared/utm/fields'
 
 import { formatAmount } from './amount.js'
 import { buildReceipt, isVatCode, sumLines, truncate, type OrderLine } from './receipt.js'
@@ -148,7 +148,6 @@ export const initiatePayment =
             },
           }
         : {}),
-      utm: readAttribution(req.headers?.get('cookie')),
     }
 
     const items = cart.items.map((item) => {
@@ -172,6 +171,9 @@ export const initiatePayment =
         items,
         paymentMethod: 'yookassa',
         status: 'pending',
+        // Shown in the "Traffic source" tab, if the shop added it (withAttributionTab).
+        // Only the touches that exist; empty when the visitor has no attribution cookies.
+        utm: attributionData(req.headers?.get('cookie')),
         yookassa: providerData,
       } as never,
       overrideAccess: true,

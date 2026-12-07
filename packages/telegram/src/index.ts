@@ -7,7 +7,7 @@ import { createSendTelegramNotification, createTelegramTask } from './sendTelegr
 import type { TelegramPluginOptions } from './types.js'
 
 export type { TelegramPluginOptions } from './types.js'
-export { getTelegramUTM, type TelegramUTMMode } from './utm.js'
+export { getTelegramUTM } from './utm.js'
 
 const canManage = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
 
@@ -83,28 +83,9 @@ const telegramField: Field = {
           defaultValue: false,
           admin: {
             description: l(
-              'Adds UTM data from the visitor’s attribution cookies. Requires the UTM cookie writer on the site (<UtmTracker /> or the Analytics plugin).',
-              'Добавляет UTM-данные из cookie атрибуции посетителя. Нужен скрипт записи UTM на сайте (<UtmTracker /> или плагин Analytics).',
+              'Adds the UTM data of the visitor’s first campaign visit. Placeholders: {{utm.source}}, {{utm.medium}}, {{utm.campaign}}, {{utm.term}}, {{utm.content}}, {{utm.landing_page}}, {{utm.referrer}}, click IDs {{utm.gclid}}, {{utm.yclid}}, {{utm.fbclid}}, {{utm.msclkid}}. Requires the UTM cookie writer on the site (<UtmTracker /> or the Analytics plugin).',
+              'Добавляет UTM-данные первого перехода посетителя. Плейсхолдеры: {{utm.source}}, {{utm.medium}}, {{utm.campaign}}, {{utm.term}}, {{utm.content}}, {{utm.landing_page}}, {{utm.referrer}}, идентификаторы кликов {{utm.gclid}}, {{utm.yclid}}, {{utm.fbclid}}, {{utm.msclkid}}. Нужен скрипт записи UTM на сайте (<UtmTracker /> или плагин Analytics).',
             ),
-          },
-        },
-        {
-          name: 'utmAttribution',
-          type: 'radio',
-          label: l('UTM Attribution', 'Атрибуция UTM'),
-          defaultValue: 'first_touch',
-          options: [
-            { label: l('First Touch', 'Первое касание'), value: 'first_touch' },
-            { label: l('Last Touch', 'Последнее касание'), value: 'last_touch' },
-            { label: l('Both', 'Оба'), value: 'both' },
-          ],
-          admin: {
-            layout: 'horizontal',
-            description: l(
-              'Placeholders: {{utm.source}}, {{utm.medium}}, {{utm.campaign}}, {{utm.term}}, {{utm.content}}, {{utm.landing_page}}, {{utm.referrer}}, click IDs {{utm.gclid}}, {{utm.yclid}}, {{utm.fbclid}}, {{utm.msclkid}}. With “Both” use {{utm.first.source}} and {{utm.last.source}}.',
-              'Плейсхолдеры: {{utm.source}}, {{utm.medium}}, {{utm.campaign}}, {{utm.term}}, {{utm.content}}, {{utm.landing_page}}, {{utm.referrer}}, идентификаторы кликов {{utm.gclid}}, {{utm.yclid}}, {{utm.fbclid}}, {{utm.msclkid}}. При «Оба» используйте {{utm.first.source}} и {{utm.last.source}}.',
-            ),
-            condition: (_, siblingData) => siblingData?.includeUTM === true,
           },
         },
       ],

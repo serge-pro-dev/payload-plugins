@@ -1,6 +1,6 @@
 {
   "name": "@serge-pro-dev/payload-plugin-consent",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "description": "Cookie banner and consent control for Payload CMS 4 and Next.js: Consent Settings global, banner, Google Consent Mode v2, personal data consent in forms.",
   "keywords": [
     "payload",

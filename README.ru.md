@@ -57,10 +57,6 @@ pnpm add @serge-pro-dev/payload-ecommerce-delivery
 - Telegram, Bitrix24 и очередь писем работают вместе с плагином form builder
   (`@payloadcms/plugin-form-builder`).
 - ЮKassa и доставка работают вместе с плагином ecommerce (`@payloadcms/plugin-ecommerce`).
-- Тексты в админке есть на русском и английском.
-
-В pnpm 11 новый релиз не устанавливается в течение первых суток (`minimumReleaseAge`). Чтобы
-поставить свежую версию сразу, добавьте пакет в `minimumReleaseAgeExclude` в `pnpm-workspace.yaml`.
 
 ## Разработка
 
@@ -74,17 +70,6 @@ pnpm typecheck
 Чтобы проверить изменение в настоящем проекте, подключите пакет ссылкой (например, в
 `pnpm-workspace.yaml` проекта: `overrides` с `link:../payload-plugins/packages/<имя>`) и, для
 Turbopack в Next.js, разрешите ему читать папку вне проекта (`turbopack.root`).
-
-### Релиз
-
-Релизы автоматические (GitHub Actions, [changesets](https://github.com/changesets/changesets)):
-
-1. Опишите изменение: `pnpm changeset` (выберите пакеты и тип версии).
-2. Запушьте в `main`. Появится pull request «chore: version packages» с новыми версиями и списком изменений.
-3. Примите его (Merge). Workflow соберёт, проверит и опубликует новые версии на npm с тегом `beta`.
-
-Пакет, версии которого ещё нет на npm, публикуется при следующем пуше в `main`.
-Для этого в репозитории нужен секрет `Automation` (токен npm с правом записи в скоуп `@serge-pro-dev`).
 
 ## Лицензия
 

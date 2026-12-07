@@ -1,6 +1,6 @@
 # @serge-pro-dev/payload-plugin-telegram
 
-[English version](./README.md)
+[![English](https://img.shields.io/badge/English-read-2ea44f)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D0%B2%D1%8B%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C-lightgrey)](./README.ru.md)
 
 Отправляет сообщение в Telegram при отправке формы **Payload CMS 4** (плагин form builder).
 На одну форму можно добавить несколько уведомлений (разные боты или чаты).
@@ -34,7 +34,7 @@ plugins: [formBuilderPlugin(/* ... */), telegramPlugin()]
 | Enabled | По умолчанию включено. Выключите, чтобы приостановить уведомление, не удаляя его |
 | Telegram Bot Token / Chat ID | Бот и получатель (оба обязательные) |
 | Message | Шаблон сообщения |
-| Send UTM / UTM Attribution | Добавить UTM: First Touch, Last Touch или Both |
+| Send UTM | Добавить UTM-данные первого перехода посетителя |
 
 ## Шаблон сообщения
 
@@ -42,12 +42,11 @@ plugins: [formBuilderPlugin(/* ... */), telegramPlugin()]
 - `{{*}}` — все ответы, `{{*:table}}` — все ответы списком.
 - UTM (при включённом **Send UTM**): `{{utm.source}}`, `{{utm.medium}}`, `{{utm.campaign}}`,
   `{{utm.term}}`, `{{utm.content}}`, `{{utm.landing_page}}`, `{{utm.referrer}}` и идентификаторы
-  кликов `{{utm.gclid}}`, `{{utm.yclid}}`, `{{utm.fbclid}}`, `{{utm.msclkid}}`. Для **Both**
-  используйте `{{utm.first.source}}` и `{{utm.last.source}}`.
+  кликов `{{utm.gclid}}`, `{{utm.yclid}}`, `{{utm.fbclid}}`, `{{utm.msclkid}}`.
 - Если в шаблоне нет ни одного `{{utm.*}}`, блок UTM добавляется в конец автоматически.
 - Обычный текст, до 4096 символов (длиннее обрезается).
 
-UTM читается из cookie `utm_first_touch` / `utm_last_touch`; записывать их должно что-то на сайте:
+UTM читается из cookie `utm_first_touch`; записывать её должно что-то на сайте:
 `<UtmTracker />` из `@serge-pro-dev/payload-plugins-shared/utm/next`,
 [плагин аналитики](https://github.com/serge-pro-dev/payload-plugins) или ваш скрипт.
 

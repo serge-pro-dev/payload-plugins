@@ -57,10 +57,6 @@ Then add the plugin to `payload.config.ts` and run `pnpm payload generate:import
 - Telegram, Bitrix24 and the email queue work with the form builder plugin
   (`@payloadcms/plugin-form-builder`).
 - YooKassa and delivery work with the ecommerce plugin (`@payloadcms/plugin-ecommerce`).
-- The admin panel texts are in English and Russian.
-
-pnpm 11 does not install a new release during its first day (`minimumReleaseAge`). To install a
-fresh version right away, add the package to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`.
 
 ## Development
 
@@ -74,18 +70,6 @@ pnpm typecheck
 To try a change in a real project, link the package (for example in the project's
 `pnpm-workspace.yaml`: `overrides` with `link:../payload-plugins/packages/<name>`) and, for Next.js
 Turbopack, let it read the folder outside the project (`turbopack.root`).
-
-### Release
-
-Releases are automatic (GitHub Actions, [changesets](https://github.com/changesets/changesets)):
-
-1. Describe the change: `pnpm changeset` (choose the packages and the bump).
-2. Push to `main`. A "chore: version packages" pull request appears with the new versions and changelogs.
-3. Merge it. The workflow builds, tests and publishes the new versions to npm with the `beta` tag.
-
-A package whose version is not on npm yet is published on the next push to `main`.
-The workflow needs the `Automation` repository secret (an npm token with write access to the
-`@serge-pro-dev` scope).
 
 ## License
 

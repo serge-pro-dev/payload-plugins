@@ -11,6 +11,8 @@ export type YooKassaPayment = {
   confirmation?: { type: string; confirmation_url?: string }
   metadata?: Record<string, string>
   cancellation_details?: { party?: string; reason?: string }
+  /** What the buyer paid with; present once the buyer has chosen a method. */
+  payment_method?: { type?: string; title?: string; card?: { last4?: string } }
   test?: boolean
 }
 

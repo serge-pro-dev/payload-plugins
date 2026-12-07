@@ -1,6 +1,6 @@
 # @serge-pro-dev/payload-payment-yookassa
 
-[Русская версия](./README.ru.md)
+[![English](https://img.shields.io/badge/English-you%20are%20here-lightgrey)](./README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-%D1%87%D0%B8%D1%82%D0%B0%D1%82%D1%8C-2ea44f)](./README.ru.md)
 
 Accept payments with YooKassa in a Payload CMS 4 online shop (`@payloadcms/plugin-ecommerce`).
 The buyer pays on the YooKassa page and returns to your site. The order is created as soon as the payment goes through, even if the buyer closes the page. Includes 54-FZ receipts, delivery and a check for stuck payments.
@@ -35,8 +35,6 @@ ecommercePlugin({
   },
 })
 ```
-
-Keys live only in environment variables. Never commit them.
 
 ### Options
 
