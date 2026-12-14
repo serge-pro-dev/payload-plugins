@@ -1,12 +1,20 @@
+import type { SettingsAccess } from '@serge-pro-dev/payload-plugins-shared/access'
 import { l } from '@serge-pro-dev/payload-plugins-shared/i18n'
-import type { GlobalConfig } from 'payload'
+import {
+  readSettingsTab,
+  SETTINGS_SLUG,
+  type SettingsTab,
+  withSettingsTab,
+} from '@serge-pro-dev/payload-plugins-shared/settings'
+import type { Plugin } from 'payload'
 
 import { VAT_CODE_OPTIONS } from './fields.js'
 import type { ReceiptOptions, TaxSystemCode } from './receipt.js'
 import { isVatCode } from './receipt.js'
 import type { ReceiptResolver } from './types.js'
 
-const DEFAULT_SLUG = 'yookassa-settings'
+/** The tab of the receipt settings keeps its data under this name: `settings.receipts`. */
+export const RECEIPTS_TAB = 'receipts'
 
 const TAX_SYSTEM_OPTIONS = [
   { value: '1', label: l('General (OSN)', 'Общая система (ОСН)') },
@@ -40,31 +48,13 @@ const PAYMENT_MODE_OPTIONS = [
   { value: 'credit_payment', label: l('Credit payment', 'Выплата по кредиту') },
 ]
 
-type SettingsAccess = Pick<NonNullable<GlobalConfig['access']>, 'read' | 'update'>
-
-type SettingsGlobalArgs = {
-  /**
-   * Who can open and edit the settings. Required on purpose: customers are users too,
-   * so a "logged in" check is not enough. Pass your admin-only access function.
-   */
-  access: SettingsAccess
-  slug?: string
-  group?: string
-}
-
 /**
- * Global with the 54-FZ receipt settings of the shop, editable in the admin panel.
- * Add it to `globals` and pass `receipt: receiptFromSettings()` to `yookassaAdapter`.
+ * The tab "Receipts (54-FZ)" of the shop settings. `yookassaSettingsPlugin` adds it; it can
+ * also be put in a tab of your own with `withSettingsTab`.
  */
-export const yookassaSettingsGlobal = ({
-  access,
-  group = 'Ecommerce',
-  slug = DEFAULT_SLUG,
-}: SettingsGlobalArgs): GlobalConfig => ({
-  slug,
-  access,
-  admin: { group },
-  label: l('YooKassa settings', 'Настройки ЮKassa'),
+export const receiptsTab = (): SettingsTab => ({
+  name: RECEIPTS_TAB,
+  label: l('Receipts (54-FZ)', 'Чеки (54-ФЗ)'),
   fields: [
     {
       name: 'receiptsEnabled',
@@ -81,7 +71,8 @@ export const yookassaSettingsGlobal = ({
     {
       type: 'collapsible',
       label: l('Receipt parameters', 'Параметры чека'),
-      admin: { condition: (data) => data?.receiptsEnabled === true },
+      // `siblingData` is the data of this tab.
+      admin: { condition: (_data, siblingData) => siblingData?.receiptsEnabled === true },
       fields: [
         {
           name: 'taxSystemCode',
@@ -139,12 +130,37 @@ export const yookassaSettingsGlobal = ({
   ],
 })
 
+export type YooKassaSettingsPluginOptions = {
+  /**
+   * Who may open and change the settings. Required on purpose: in a shop the buyers are users
+   * too, so "logged in" is not enough. Used only when the plugin has to create the settings
+   * global itself.
+   */
+  access: SettingsAccess
+  /** Admin menu group of the settings global (when the plugin creates it). Default "Ecommerce". */
+  group?: string | Record<string, string>
+  /** Slug of the settings global. Default "settings". Pass the same slug to `receiptFromSettings`. */
+  slug?: string
+}
+
+/**
+ * Adds the tab "Receipts (54-FZ)" to the settings of the shop (the global "settings", created if
+ * no one has made it yet). Pass `receipt: receiptFromSettings()` to the adapter to use it.
+ *
+ *   plugins: [yookassaSettingsPlugin({ access: { read: isAdmin, update: isAdmin } })]
+ */
+export const yookassaSettingsPlugin =
+  ({ access, group, slug = SETTINGS_SLUG }: YooKassaSettingsPluginOptions): Plugin =>
+  (incomingConfig) =>
+    withSettingsTab(incomingConfig, receiptsTab(), { access, group, slug })
+
 const isOneOf = (value: unknown, options: { value: string }[]): value is string =>
   typeof value === 'string' && options.some((option) => option.value === value)
 
 /**
  * Turns the saved settings into the adapter's receipt options, `false` when receipts are off.
  * Unknown or empty values fall back to the adapter defaults instead of breaking a payment.
+ * It takes the data of the tab (`settings.receipts`).
  */
 export const settingsToReceipt = (settings: unknown): false | ReceiptOptions => {
   if (typeof settings !== 'object' || settings === null) return false
@@ -172,18 +188,10 @@ export const settingsToReceipt = (settings: unknown): false | ReceiptOptions => 
 }
 
 /**
- * Reads the settings global for every payment, so a change in the admin panel
- * applies at once, without a restart.
+ * Reads the receipt settings for every payment, so a change in the admin panel applies at
+ * once, without a restart.
  */
 export const receiptFromSettings =
-  (slug = DEFAULT_SLUG): ReceiptResolver =>
-  async ({ req }) => {
-    const settings = await req.payload.findGlobal({
-      slug: slug as never,
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })
-
-    return settingsToReceipt(settings)
-  }
+  (slug: string = SETTINGS_SLUG): ReceiptResolver =>
+  async ({ req }) =>
+    settingsToReceipt(await readSettingsTab(req.payload, RECEIPTS_TAB, { req, slug }))

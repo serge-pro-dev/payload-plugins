@@ -55,20 +55,27 @@ Add `vatCodeField()` to your products collection to set VAT per product (codes 1
 
 ## Receipt settings (54-FZ)
 
-`receipt` takes `false`, fixed options, or `receiptFromSettings()`, which reads them from a global edited in the admin panel (a change applies to the next payment, no restart).
+`receipt` takes `false`, fixed options, or `receiptFromSettings()`, which reads them from the tab "Receipts (54-FZ)" of the shop settings, edited in the admin panel (a change applies to the next payment, no restart).
 
 ```ts
-import { receiptFromSettings, yookassaAdapter, yookassaSettingsGlobal } from '@serge-pro-dev/payload-payment-yookassa'
+import {
+  receiptFromSettings,
+  yookassaAdapter,
+  yookassaSettingsPlugin,
+} from '@serge-pro-dev/payload-payment-yookassa'
 
 buildConfig({
-  // access is required: customers are users too, pass your admin-only function
-  globals: [yookassaSettingsGlobal({ access: { read: isAdmin, update: isAdmin } })],
+  plugins: [
+    // Adds the tab "Receipts (54-FZ)" to the shop "Settings". access is required: customers
+    // are users too, pass your admin-only functions.
+    yookassaSettingsPlugin({ access: { read: isAdmin, update: isAdmin } }),
+  ],
 })
 
 yookassaAdapter({ /* ... */ receipt: receiptFromSettings() })
 ```
 
-The global (`Ecommerce → YooKassa settings`) has: send receipts on/off, tax system, default VAT rate, subject and method of payment. A product (or variant) can override the VAT rate with `vatCodeField()`. Turn receipts on only when "Receipts from YooKassa" is connected in the shop, otherwise YooKassa rejects the payment.
+The settings global is shared with the other plugins (each installed one adds its own tab; `slug` of `yookassaSettingsPlugin` and `receiptFromSettings` changes its name, default `settings`). The tab (`Ecommerce → Settings → Receipts (54-FZ)`) has: send receipts on/off, tax system, default VAT rate, subject and method of payment. A product (or variant) can override the VAT rate with `vatCodeField()`. Turn receipts on only when "Receipts from YooKassa" is connected in the shop, otherwise YooKassa rejects the payment.
 
 ## Delivery
 

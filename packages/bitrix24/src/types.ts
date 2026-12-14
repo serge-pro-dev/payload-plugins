@@ -1,3 +1,4 @@
+import type { SettingsAccess } from '@serge-pro-dev/payload-plugins-shared/access'
 import type { DeliveryMode } from '@serge-pro-dev/payload-plugins-shared/delivery'
 import type { AttributionTouch } from '@serge-pro-dev/payload-plugins-shared/utm'
 
@@ -43,7 +44,8 @@ export type Bitrix24FormConfig = Bitrix24RowConfig & {
   fields?: Bitrix24FormField[]
 }
 
-export type Bitrix24PluginOptions = {
+/** How the submissions are sent. What the sending code needs. */
+export type Bitrix24DeliveryOptions = {
   /** "sync" (default) calls Bitrix24 during the form request, "queue" uses Payload Jobs. */
   delivery?: DeliveryMode
   /** Payload Jobs queue name. Defaults to "default". */
@@ -55,6 +57,15 @@ export type Bitrix24PluginOptions = {
   allowedHosts?: string[]
   /** Timeout of every Bitrix24 request in ms. Defaults to 8000. */
   timeoutMs?: number
+}
+
+export type Bitrix24PluginOptions = Bitrix24DeliveryOptions & {
+  /**
+   * Who may read and change the webhook URLs and ask the portal for its fields. "Is logged in"
+   * is not enough: in a shop the buyers are users too. Pass the access functions of your
+   * project, for example its `isAdmin`.
+   */
+  access: SettingsAccess
 }
 
 export type Bitrix24JobInput = {

@@ -1,7 +1,8 @@
+import { asFieldAccess } from '@serge-pro-dev/payload-plugins-shared/access'
 import { resolveDeliveryMode, withTask } from '@serge-pro-dev/payload-plugins-shared/delivery'
 import { enabledField } from '@serge-pro-dev/payload-plugins-shared/enabled'
 import { l } from '@serge-pro-dev/payload-plugins-shared/i18n'
-import type { Field, Plugin } from 'payload'
+import type { Field, FieldAccess, Plugin } from 'payload'
 
 import { createGetBitrix24Fields } from './getBitrix24Fields.js'
 import { createBitrix24Task, createSendBitrix24Lead } from './sendBitrix24Lead.js'
@@ -10,14 +11,12 @@ import type { Bitrix24PluginOptions } from './types.js'
 export type { Bitrix24PluginOptions } from './types.js'
 export { Bitrix24ConfigError, isAllowedBitrix24Host, parseBitrix24Webhook } from './allowedHosts.js'
 
-const canManage = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
-
-const access = { read: canManage, update: canManage }
+type FieldAccessPair = { read: FieldAccess; update: FieldAccess }
 
 // Resolved by Payload through the import map (pnpm payload generate:importmap).
 const FIELD_SELECT_COMPONENT = '@serge-pro-dev/payload-plugin-bitrix24/client#Bitrix24FieldSelect'
 
-const bitrix24Fields: Field[] = [
+const bitrix24Fields = (access: FieldAccessPair): Field[] => [
   {
     type: 'group',
     label: l('Bitrix24', 'Bitrix24'),
@@ -160,14 +159,21 @@ const bitrix24Fields: Field[] = [
 /**
  * Adds a "Bitrix24" block to the forms of the form builder plugin and sends
  * submissions to Bitrix24 CRM. Register it after formBuilderPlugin.
+ *
+ *   bitrix24Plugin({ access: { read: isAdmin, update: isAdmin } })
  */
 export const bitrix24Plugin =
-  (options: Bitrix24PluginOptions = {}): Plugin =>
+  (options: Bitrix24PluginOptions): Plugin =>
   (incomingConfig) => {
     const delivery = resolveDeliveryMode(options.delivery)
     // In queue mode the delivery task is registered in Payload Jobs.
     const config =
       delivery === 'queue' ? withTask(incomingConfig, createBitrix24Task(options)) : incomingConfig
+
+    const fieldAccess: FieldAccessPair = {
+      read: asFieldAccess(options.access.read),
+      update: asFieldAccess(options.access.update),
+    }
 
     const collections = (config.collections || []).map((collection) => {
       if (collection.slug === 'forms') {
@@ -182,7 +188,11 @@ export const bitrix24Plugin =
               field.fields.some((child) => 'name' in child && child.name === 'telegram')),
         )
 
-        fields.splice(telegramIndex >= 0 ? telegramIndex + 1 : fields.length, 0, ...bitrix24Fields)
+        fields.splice(
+          telegramIndex >= 0 ? telegramIndex + 1 : fields.length,
+          0,
+          ...bitrix24Fields(fieldAccess),
+        )
 
         return {
           ...collection,

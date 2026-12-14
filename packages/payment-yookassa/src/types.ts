@@ -57,6 +57,11 @@ export type YooKassaAdapterProps = PaymentAdapterArgs & {
    * Pass `deliveryResolver()` from @serge-pro-dev/payload-ecommerce-delivery.
    */
   delivery?: DeliveryResolver
+  /**
+   * Refuse a payment when the buyer gave no valid phone number (`customerPhone` in the
+   * request). Default false. Set it when the shop calls the buyer to confirm the order.
+   */
+  requirePhone?: boolean
   /** Name of the product/variant select field with the VAT code. Default "vatCode". */
   vatCodeField?: string
   /** Default "products". */
@@ -82,6 +87,7 @@ export type ResolvedConfig = {
   receipt: false | ReceiptOptions | ReceiptResolver
   delivery?: DeliveryResolver
   vatCodeField: string
+  requirePhone: boolean
   productsSlug: string
   variantsSlug: string
   ordersSlug: string

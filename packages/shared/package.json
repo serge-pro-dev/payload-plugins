@@ -1,6 +1,6 @@
 {
   "name": "@serge-pro-dev/payload-plugins-shared",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "description": "Shared helpers of the serge-pro-dev Payload plugins: UTM, form delivery, consent contract. Installed automatically with the plugins.",
   "license": "MIT",
   "type": "module",
@@ -19,6 +19,30 @@
     "DELIVERY.ru.md"
   ],
   "exports": {
+    "./access": {
+      "types": "./dist/access.d.ts",
+      "default": "./dist/access.js"
+    },
+    "./cart": {
+      "types": "./dist/cart.d.ts",
+      "default": "./dist/cart.js"
+    },
+    "./order-delivery": {
+      "types": "./dist/order-delivery.d.ts",
+      "default": "./dist/order-delivery.js"
+    },
+    "./order-summary": {
+      "types": "./dist/order-summary.d.ts",
+      "default": "./dist/order-summary.js"
+    },
+    "./settings": {
+      "types": "./dist/settings.d.ts",
+      "default": "./dist/settings.js"
+    },
+    "./contact": {
+      "types": "./dist/contact.d.ts",
+      "default": "./dist/contact.js"
+    },
     "./delivery": {
       "types": "./dist/delivery/index.d.ts",
       "default": "./dist/delivery/index.js"
@@ -30,6 +54,10 @@
     "./i18n": {
       "types": "./dist/i18n.d.ts",
       "default": "./dist/i18n.js"
+    },
+    "./order": {
+      "types": "./dist/order.d.ts",
+      "default": "./dist/order.js"
     },
     "./payload-config": {
       "types": "./dist/payload-config.d.ts",

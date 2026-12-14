@@ -1,10 +1,10 @@
+import { SETTINGS_SLUG } from '@serge-pro-dev/payload-plugins-shared/settings'
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import { availableOptions, hasDeliveryMethods } from './quote.js'
-import { DEFAULT_SLUG } from './settings.js'
+import { availableOptions, deliveryDetails, hasDeliveryMethods } from './quote.js'
 
 type RuntimeArgs = {
-  /** Slug of the settings global. Default "delivery-settings". */
+  /** Slug of the settings global with the methods. Default "settings". */
   slug?: string
   /** Decimal places of the shop currency. Default 2. */
   decimals?: number
@@ -38,7 +38,7 @@ const readMethods = async (req: PayloadRequest, slug: string): Promise<unknown> 
  */
 export const deliveryOptionsEndpoint = ({
   decimals = 2,
-  slug = DEFAULT_SLUG,
+  slug = SETTINGS_SLUG,
 }: RuntimeArgs = {}): Endpoint => ({
   path: '/delivery/options',
   method: 'post',
@@ -84,7 +84,7 @@ export const deliveryOptionsEndpoint = ({
  * started with a wrong amount.
  */
 export const deliveryResolver =
-  ({ decimals = 2, slug = DEFAULT_SLUG }: RuntimeArgs = {}) =>
+  ({ decimals = 2, slug = SETTINGS_SLUG }: RuntimeArgs = {}) =>
   async ({
     req,
     shippingAddress,
@@ -109,5 +109,13 @@ export const deliveryResolver =
 
     if (!option) throw new Error('The chosen delivery method is not available')
 
-    return { methodID: option.id, title: option.title, amount: option.amount }
+    // The wanted date and the comment of the buyer (`deliveryDate`, `deliveryComment`).
+    const details = deliveryDetails(option, req.data)
+
+    return {
+      methodID: option.id,
+      title: option.title,
+      amount: option.amount,
+      ...(details ? { details } : {}),
+    }
   }

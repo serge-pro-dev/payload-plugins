@@ -1,3 +1,4 @@
+import { isAllowed } from '@serge-pro-dev/payload-plugins-shared/access'
 import { DEFAULT_TIMEOUT_MS, fetchWithTimeout } from '@serge-pro-dev/payload-plugins-shared/delivery'
 import type { PayloadHandler } from 'payload'
 
@@ -20,12 +21,13 @@ type Bitrix24FieldsResponse = {
   error_description?: string
 }
 
-export const createGetBitrix24Fields = (options: Bitrix24PluginOptions = {}): PayloadHandler => {
+export const createGetBitrix24Fields = (options: Bitrix24PluginOptions): PayloadHandler => {
   const allowedHosts = resolveAllowedHosts(options.allowedHosts)
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
 
   return async (req) => {
-    if (!req.user) {
+    // Only the people who may change the settings can ask the portal for its fields.
+    if (!(await isAllowed(options.access.update, req, 'forms'))) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 })
     }
 

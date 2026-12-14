@@ -17,7 +17,11 @@ pnpm add @serge-pro-dev/payload-plugin-bitrix24
 // payload.config.ts: после formBuilderPlugin
 import { bitrix24Plugin } from '@serge-pro-dev/payload-plugin-bitrix24'
 
-plugins: [formBuilderPlugin(/* ... */), bitrix24Plugin()]
+plugins: [
+  formBuilderPlugin(/* ... */),
+  // Кто может читать вебхуки. «Вошёл в систему» недостаточно: в магазине покупатели тоже пользователи.
+  bitrix24Plugin({ access: { read: isAdmin, update: isAdmin } }),
+]
 ```
 
 Затем выполните `pnpm payload generate:importmap` (регистрирует выбор полей в админке) и
@@ -79,6 +83,7 @@ plugins: [formBuilderPlugin(/* ... */), bitrix24Plugin()]
 
 | Опция | Назначение |
 |---|---|
+| `access` | **Обязательная.** Функции доступа `{ read, update }`: кто может читать и менять вебхуки и запрашивать у портала список полей |
 | `delivery` | `'sync'` (по умолчанию) или `'queue'` (Payload Jobs) |
 | `queue` | Имя очереди Payload Jobs, по умолчанию `default` |
 | `allowedHosts` | Дополнительные разрешённые хосты вебхука (собственный Bitrix24): `crm.example.com` или `*.example.com` |
@@ -95,10 +100,10 @@ plugins: [formBuilderPlugin(/* ... */), bitrix24Plugin()]
 ## Безопасность
 
 - Вебхук хранится в форме, используется только на сервере и не передаётся в браузер.
-- Endpoint списка полей (`/api/bitrix24/fields`) доступен только авторизованным пользователям.
+- Endpoint списка полей (`/api/bitrix24/fields`) требует доступа `update`, который вы передаёте в `access`.
 - Принимаются только https-адреса облачных доменов Bitrix24; для собственного Bitrix24 задайте
   `BITRIX24_ALLOWED_HOSTS` или `bitrix24Plugin({ allowedHosts })`. Редиректы запрещены.
-- Поля вебхука читаются и меняются только авторизованными пользователями.
+- Поля вебхука читаются и меняются только теми, кого разрешают ваши функции `access` (в магазине используйте проверку администратора: покупатели тоже пользователи).
 
 ## Язык админки
 

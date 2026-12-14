@@ -4,6 +4,7 @@
 
 Отправляет сообщение в Telegram при отправке формы **Payload CMS 4** (плагин form builder).
 На одну форму можно добавить несколько уведомлений (разные боты или чаты).
+С плагином ecommerce он также отправляет сообщение о каждом **новом заказе**, см. [сообщения о заказах](#сообщения-о-заказах).
 
 ![Telegram Notification](https://raw.githubusercontent.com/serge-pro-dev/payload-plugins/main/packages/telegram/docs/banner_telegram.png)
 
@@ -14,14 +15,19 @@ pnpm add @serge-pro-dev/payload-plugin-telegram
 ```
 
 ```ts
-// payload.config.ts: после formBuilderPlugin
+// payload.config.ts: после formBuilderPlugin и ecommercePlugin
 import { telegramPlugin } from '@serge-pro-dev/payload-plugin-telegram'
 
-plugins: [formBuilderPlugin(/* ... */), telegramPlugin()]
+plugins: [
+  formBuilderPlugin(/* ... */),
+  ecommercePlugin(/* ... */),
+  // Кто может читать токены ботов. «Вошёл в систему» недостаточно: в магазине покупатели тоже пользователи.
+  telegramPlugin({ access: { read: isAdmin, update: isAdmin } }),
+]
 ```
 
 Затем выполните `pnpm payload generate:types`. Отправка через очередь необязательна:
-`telegramPlugin({ delivery: 'queue' })`, см. [доставку](https://github.com/serge-pro-dev/payload-plugins/blob/main/packages/shared/DELIVERY.ru.md).
+`telegramPlugin({ access, delivery: 'queue' })`, см. [доставку](https://github.com/serge-pro-dev/payload-plugins/blob/main/packages/shared/DELIVERY.ru.md).
 
 ## Настройка
 
@@ -50,10 +56,32 @@ UTM читается из cookie `utm_first_touch`; записывать её д
 `<UtmTracker />` из `@serge-pro-dev/payload-plugins-shared/utm/next`,
 [плагин аналитики](https://github.com/serge-pro-dev/payload-plugins) или ваш скрипт.
 
+## Сообщения о заказах
+
+С плагином ecommerce (`@payloadcms/plugin-ecommerce`, подключённым раньше этого) плагин отправляет
+сообщение о каждом **новом заказе**: оплата при получении, быстрый заказ или оплата онлайн.
+Настройки: вкладка **Telegram: заказы** в **Настройках** магазина (её добавляет этот плагин, см. ниже): токен бота, ID чата и текст
+сообщения. Один чат на все заказы.
+
+Плейсхолдеры: `{{order.number}}`, `{{order.amount}}`, `{{source}}` (быстрый заказ: «позвоните
+покупателю»), `{{customerName}}`, `{{customerPhone}}`, `{{customerEmail}}`, `{{items}}`,
+`{{delivery}}`, `{{deliveryDate}}`, `{{comment}}`, `{{address}}`, `{{paymentMethod}}`,
+`{{paymentStatus}}`, `{{adminUrl}}` (нужен `serverURL` в конфиге Payload) и `{{utm.*}}`. Строка, в
+которой нечего показать, не выводится, так что пустой «Адрес:» не появится. В сообщении по
+умолчанию есть всё.
+
+Заказ читается вместе с товарами и транзакцией (`summarizeOrder` из общего пакета). Ошибка
+Telegram никогда не задерживает заказ: она только пишется в лог. В продакшене используйте
+`delivery: 'queue'`.
+
 ## Опции
 
 | Опция | Назначение |
 |---|---|
+| `access` | **Обязательная.** Функции доступа `{ read, update }`: кто может читать и менять токены ботов |
+| `ordersSlug` | Коллекция заказов для сообщений о заказах, по умолчанию `orders`; `false` отключает их |
+| `settingsSlug` | Slug общего глобала настроек, в который добавляется вкладка «Telegram: заказы», по умолчанию `settings` |
+| `settingsGroup` | Группа меню админки для этого глобала, если плагину приходится его создавать, по умолчанию `Ecommerce` |
 | `delivery` | `'sync'` (по умолчанию) отправляет в запросе формы, `'queue'` — через Payload Jobs |
 | `queue` | Имя очереди Payload Jobs, по умолчанию `default` |
 | `timeoutMs` | Таймаут каждого запроса к Telegram, по умолчанию 8000 |
@@ -65,8 +93,9 @@ UTM читается из cookie `utm_first_touch`; записывать её д
 
 ## Безопасность
 
-Токен бота хранится в форме (в базе) открытым текстом. Поле `telegram` доступно для чтения и
-изменения только авторизованным пользователям; токен не логируется и не попадает в задания.
+Токен бота хранится в форме (в базе) открытым текстом. Токены доступны для чтения и изменения
+только тем, кого разрешают ваши функции `access` (в магазине используйте проверку администратора:
+покупатели тоже пользователи); токен не логируется и не попадает в задания.
 
 ## Язык админки
 
@@ -75,7 +104,7 @@ UTM читается из cookie `utm_first_touch`; записывать её д
 
 ## База данных
 
-Массив `telegram` хранится в `forms_telegram`. В продакшене после установки или обновления плагина
+Массив `telegram` хранится в `forms_telegram`, настройки заказов — в таблице глобала настроек (`settings`). В продакшене после установки или обновления плагина
 выполните `pnpm payload migrate:create` и `migrate`.
 
 MIT

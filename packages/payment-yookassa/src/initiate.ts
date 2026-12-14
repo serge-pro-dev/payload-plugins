@@ -1,4 +1,5 @@
 import type { PaymentAdapter } from '@payloadcms/plugin-ecommerce/types'
+import { normalizeName, normalizePhone } from '@serge-pro-dev/payload-plugins-shared/contact'
 import { attributionData } from '@serge-pro-dev/payload-plugins-shared/utm/fields'
 
 import { formatAmount } from './amount.js'
@@ -21,10 +22,17 @@ const loadLines = async (
   req: Parameters<PaymentAdapter['initiatePayment']>[0]['req'],
   items: unknown[],
   currency: string,
-): Promise<OrderLine[]> => {
+): Promise<{ lines: OrderLine[]; shortages: string[] }> => {
   const priceField = `priceIn${currency.toUpperCase()}`
-  const select = { title: true, [priceField]: true, [config.vatCodeField]: true }
+  const select = {
+    title: true,
+    inventory: true,
+    [priceField]: true,
+    [config.vatCodeField]: true,
+  }
   const lines: OrderLine[] = []
+  // Titles of the goods that are not in stock in the quantity asked for.
+  const shortages: string[] = []
 
   for (const item of items) {
     if (!isRecord(item)) throw new Error('Cart item is invalid')
@@ -67,6 +75,13 @@ const loadLines = async (
     const title = typeof product.title === 'string' && product.title ? product.title : `Товар ${String(productID)}`
     const variantTitle = typeof variant?.title === 'string' && variant.title ? variant.title : ''
 
+    // The core checks the stock only of products without variants, so it is checked here.
+    const stock = variant ? variant.inventory : product.inventory
+
+    if (typeof stock === 'number' && stock < quantity) {
+      shortages.push(variantTitle ? `${title} — ${variantTitle}` : title)
+    }
+
     lines.push({
       description: variantTitle ? `${title} — ${variantTitle}` : title,
       quantity,
@@ -75,7 +90,7 @@ const loadLines = async (
     })
   }
 
-  return lines
+  return { lines, shortages }
 }
 
 export const initiatePayment =
@@ -97,7 +112,23 @@ export const initiatePayment =
       throw new Error('Cart is empty or not provided.')
     }
 
-    const lines = await loadLines(config, req, cart.items, currency)
+    // The core endpoint passes the whole request body on in `req.data`.
+    const body = isRecord(req.data) ? req.data : {}
+    const customerPhone = normalizePhone(body.customerPhone)
+    const customerName = normalizeName(body.customerName)
+
+    if (config.requirePhone && !customerPhone) {
+      throw new Error('A valid phone number is required to make a purchase.')
+    }
+
+    const { lines, shortages } = await loadLines(config, req, cart.items, currency)
+
+    // Answered, not thrown: the core turns a thrown error into a plain "500", and the buyer must
+    // be told that the goods ran out. `cause.code` is the one the core uses for its own check.
+    if (shortages.length > 0) {
+      return { message: 'Not enough stock', cause: { code: 'OutOfStock', codes: shortages } }
+    }
+
     const total = sumLines(lines)
 
     if (typeof cart.subtotal === 'number' && cart.subtotal !== total) {
@@ -164,6 +195,8 @@ export const initiatePayment =
       collection: transactionsSlug as never,
       data: {
         ...(req.user ? { customer: req.user.id } : { customerEmail }),
+        ...(customerName ? { customerName } : {}),
+        ...(customerPhone ? { customerPhone } : {}),
         amount: payable,
         billingAddress,
         cart: cart.id,

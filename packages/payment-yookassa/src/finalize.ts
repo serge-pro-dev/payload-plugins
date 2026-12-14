@@ -1,3 +1,5 @@
+import { contactOf } from '@serge-pro-dev/payload-plugins-shared/contact'
+import { paymentOf } from '@serge-pro-dev/payload-plugins-shared/order'
 import type { PayloadRequest } from 'payload'
 import { commitTransaction, initTransaction, killTransaction } from 'payload'
 
@@ -116,9 +118,12 @@ export const settleTransaction = async ({
         ...(customerID === undefined
           ? { customerEmail: normalizeEmail(transaction.customerEmail) }
           : { customer: customerID }),
+        ...contactOf(transaction),
         items,
         ...(isRecord(provider?.shippingAddress) ? { shippingAddress: provider.shippingAddress } : {}),
         ...(isRecord(provider?.delivery) ? { delivery: provider.delivery } : {}),
+        // validateSettlement above confirmed the payment: the order is already paid.
+        ...paymentOf('yookassa', true),
         status: 'processing',
         transactions: [transactionID],
       } as never,

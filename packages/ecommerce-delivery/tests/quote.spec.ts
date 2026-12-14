@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { availableOptions, hasDeliveryMethods, parseCountries, toMinorUnits } from '../src/quote.js'
+import {
+  availableOptions,
+  deliveryDetails,
+  hasDeliveryMethods,
+  isRealCode,
+  parseCountries,
+  slugifyCode,
+  toMinorUnits,
+  uniqueCode,
+} from '../src/quote.js'
 
 const methods = [
   { id: 'courier', title: 'Courier', price: 350, freeFrom: 5000, countries: 'RU' },
@@ -91,5 +100,124 @@ describe('availableOptions', () => {
     expect(
       availableOptions({ methods: [{ id: 'a', title: 'A', price: 1, countries: ['RU'] }], subtotal: 0 }),
     ).toEqual([])
+  })
+
+  it('tells what the buyer is asked: the date, and whether to show the address', () => {
+    const [plain, asking] = availableOptions({
+      methods: [
+        { id: 'a', title: 'A', price: 1 },
+        { id: 'b', title: 'B', price: 1, askDate: true, askAddress: false },
+      ],
+      subtotal: 0,
+    })
+
+    expect(plain).not.toHaveProperty('askDate')
+    expect(plain).not.toHaveProperty('showAddress')
+    expect(asking).toMatchObject({ askDate: true, showAddress: false })
+  })
+
+  it('shows the address unless the method turns it off', () => {
+    const [on, unset] = availableOptions({
+      methods: [
+        { id: 'a', title: 'A', price: 1, askAddress: true },
+        { id: 'b', title: 'B', price: 1, askAddress: null },
+      ],
+      subtotal: 0,
+    })
+
+    expect(on).not.toHaveProperty('showAddress')
+    expect(unset).not.toHaveProperty('showAddress')
+  })
+})
+
+describe('deliveryDetails', () => {
+  const now = new Date('2026-12-10T10:00:00Z')
+
+  it('keeps the date only for a method that asks for it', () => {
+    expect(deliveryDetails({ askDate: true }, { deliveryDate: '2026-12-12' }, now)).toEqual({
+      date: '2026-12-12',
+    })
+    expect(deliveryDetails({}, { deliveryDate: '2026-12-12' }, now)).toBeUndefined()
+  })
+
+  it('keeps a trimmed comment, cut to 500 characters', () => {
+    expect(deliveryDetails({}, { deliveryComment: '  Call before  ' }, now)).toEqual({
+      comment: 'Call before',
+    })
+    expect(
+      (deliveryDetails({}, { deliveryComment: 'x'.repeat(900) }, now)?.comment as string).length,
+    ).toBe(500)
+  })
+
+  it('refuses a date that does not exist, is in the past or is not a date', () => {
+    expect(() => deliveryDetails({ askDate: true }, { deliveryDate: '2026-02-30' }, now)).toThrow()
+    expect(() => deliveryDetails({ askDate: true }, { deliveryDate: '2026-12-01' }, now)).toThrow()
+    expect(() => deliveryDetails({ askDate: true }, { deliveryDate: 'tomorrow' }, now)).toThrow()
+  })
+
+  it('still accepts the day that is already today for a buyer ahead of UTC', () => {
+    expect(deliveryDetails({ askDate: true }, { deliveryDate: '2026-12-09' }, now)).toEqual({
+      date: '2026-12-09',
+    })
+  })
+
+  it('is undefined when the buyer added nothing', () => {
+    expect(deliveryDetails({ askDate: true }, {}, now)).toBeUndefined()
+    expect(deliveryDetails({ askDate: true }, undefined, now)).toBeUndefined()
+  })
+})
+
+describe('slugifyCode', () => {
+  it('makes a Latin code from a Russian title', () => {
+    expect(slugifyCode('Курьером по Минску (бесплатно)')).toBe('kurerom-po-minsku-besplatno')
+    expect(slugifyCode('Самовывоз')).toBe('samovyvoz')
+    expect(slugifyCode('СДЭК')).toBe('sdek')
+  })
+
+  it('keeps Latin titles and digits', () => {
+    expect(slugifyCode('Express 24')).toBe('express-24')
+  })
+
+  it('is never empty', () => {
+    expect(slugifyCode('!!!')).toBe('method')
+    expect(slugifyCode('')).toBe('method')
+  })
+
+  it('is short and does not end with a dash', () => {
+    const code = slugifyCode(`${'a'.repeat(39)} ${'b'.repeat(20)}`)
+
+    expect(code.length).toBeLessThanOrEqual(40)
+    expect(code.endsWith('-')).toBe(false)
+  })
+
+  it('gives a code that the settings accept', () => {
+    expect(slugifyCode('Доставка «по Беларуси»')).toMatch(/^[a-z0-9_-]+$/)
+  })
+})
+
+describe('isRealCode', () => {
+  it('accepts a code that someone chose or the title made', () => {
+    expect(isRealCode('courier')).toBe(true)
+    expect(isRealCode('kurerom-po-minsku')).toBe(true)
+    expect(isRealCode('express-24')).toBe(true)
+  })
+
+  it('does not take for a code an empty value or the id of a new row', () => {
+    expect(isRealCode(undefined)).toBe(false)
+    expect(isRealCode('')).toBe(false)
+    expect(isRealCode('  ')).toBe(false)
+    expect(isRealCode('6759f3c2a1b4c5d6e7f80912')).toBe(false)
+    expect(isRealCode('3f2504e0-4f89-41d3-9a0c-0305e82c3301')).toBe(false)
+  })
+})
+
+describe('uniqueCode', () => {
+  it('keeps a free code', () => {
+    expect(uniqueCode('courier', ['pickup'])).toBe('courier')
+  })
+
+  it('adds a number to a taken one', () => {
+    expect(uniqueCode('courier', ['courier'])).toBe('courier-2')
+    expect(uniqueCode('courier', ['courier', 'courier-2'])).toBe('courier-3')
   })
 })

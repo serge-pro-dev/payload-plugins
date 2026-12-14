@@ -16,10 +16,10 @@ import type { CollectionAfterChangeHook, TaskConfig } from 'payload'
 
 import { Bitrix24ConfigError, parseBitrix24Webhook, resolveAllowedHosts } from './allowedHosts.js'
 import type {
+  Bitrix24DeliveryOptions,
   Bitrix24FormConfig,
   Bitrix24FormDoc,
   Bitrix24JobInput,
-  Bitrix24PluginOptions,
   Bitrix24RowConfig,
   Bitrix24SubmissionItem,
 } from './types.js'
@@ -325,7 +325,7 @@ export async function deliverToBitrix24({
 }
 
 export const createSendBitrix24Lead = (
-  options: Bitrix24PluginOptions = {},
+  options: Bitrix24DeliveryOptions = {},
 ): CollectionAfterChangeHook => {
   const delivery = resolveDeliveryMode(options.delivery)
   const queue = options.queue ?? DEFAULT_QUEUE
@@ -420,7 +420,7 @@ export const sendBitrix24Lead = createSendBitrix24Lead()
  * first looks for an item created earlier for the same submission.
  */
 export const createBitrix24Task = (
-  options: Bitrix24PluginOptions = {},
+  options: Bitrix24DeliveryOptions = {},
 ): TaskConfig<{ input: Bitrix24JobInput; output: { status: string } }> => {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
   const allowedHosts = resolveAllowedHosts(options.allowedHosts)

@@ -1,4 +1,6 @@
 import type { PaymentAdapter } from '@payloadcms/plugin-ecommerce/types'
+import { contactOf } from '@serge-pro-dev/payload-plugins-shared/contact'
+import { paymentOf } from '@serge-pro-dev/payload-plugins-shared/order'
 
 import { PaymentNotCompletedError, validateSettlement } from './settlement.js'
 import type { ResolvedConfig } from './types.js'
@@ -73,9 +75,12 @@ export const confirmOrder =
           amount: transaction.amount,
           currency: transaction.currency,
           ...purchaser,
+          ...contactOf(transaction),
           items: snapshotItems(transaction.items),
           ...(isRecord(provider?.shippingAddress) ? { shippingAddress: provider.shippingAddress } : {}),
           ...(isRecord(provider?.delivery) ? { delivery: provider.delivery } : {}),
+          // The payment is checked above: the order is already paid.
+          ...paymentOf('yookassa', true),
           status: 'processing',
         },
         transactionID: canonicalTransactionID,

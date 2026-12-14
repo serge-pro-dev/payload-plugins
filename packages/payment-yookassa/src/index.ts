@@ -1,5 +1,9 @@
 import type { PaymentAdapter } from '@payloadcms/plugin-ecommerce/types'
 import { l } from '@serge-pro-dev/payload-plugins-shared/i18n'
+import {
+  deliveryDetailFields,
+  deliveryGroupHooks,
+} from '@serge-pro-dev/payload-plugins-shared/order-delivery'
 import type { Field, GroupField, TaskConfig } from 'payload'
 
 import { createYooKassaClient } from './api.js'
@@ -16,7 +20,13 @@ export { cancellationMessage } from './messages.js'
 export type { ReconcileOptions } from './reconcile.js'
 export { VAT_CODE_OPTIONS, vatCodeField } from './fields.js'
 export type { ReceiptOptions, TaxSystemCode } from './receipt.js'
-export { receiptFromSettings, settingsToReceipt, yookassaSettingsGlobal } from './settings.js'
+export type { YooKassaSettingsPluginOptions } from './settings.js'
+export {
+  receiptFromSettings,
+  receiptsTab,
+  settingsToReceipt,
+  yookassaSettingsPlugin,
+} from './settings.js'
 export type {
   DeliveryQuote,
   DeliveryResolver,
@@ -68,6 +78,7 @@ export const createYooKassa = (
     receipt: props.receipt ?? false,
     delivery: props.delivery,
     vatCodeField: props.vatCodeField ?? 'vatCode',
+    requirePhone: props.requirePhone ?? false,
     productsSlug: props.productsSlug ?? 'products',
     variantsSlug: props.variantsSlug ?? 'variants',
     ordersSlug: props.ordersSlug ?? 'orders',
@@ -119,16 +130,19 @@ export const createYooKassa = (
       ],
     },
     {
-      // The readable address is on the order; this copy is what the order is created from.
-      type: 'collapsible',
-      label: l('Technical data: shipping address', 'Технические данные: адрес доставки'),
-      admin: { initCollapsed: true },
-      fields: [{ name: 'shippingAddress', type: 'json', label: l('Shipping address', 'Адрес доставки') }],
+      // The readable address is on the order; this copy is what the order is created from. It is
+      // saved, but hidden: it is for the system, not for people.
+      name: 'shippingAddress',
+      type: 'json',
+      label: l('Shipping address (technical data)', 'Адрес доставки (технические данные)'),
+      admin: { hidden: true },
     },
     {
       name: 'delivery',
       type: 'group',
       label: l('Delivery', 'Доставка'),
+      // What the adapter saves as `details` becomes the fields "date" and "comment".
+      hooks: deliveryGroupHooks,
       admin: {
         // Filled by the system; shown only when the buyer chose a delivery method.
         readOnly: true,
@@ -146,8 +160,14 @@ export const createYooKassa = (
             },
           ],
         },
-        { name: 'methodID', type: 'text', label: l('Delivery method ID', 'ID способа доставки') },
-        { name: 'details', type: 'json', label: l('Details', 'Детали') },
+        // The code of the method: saved, but hidden, it is for the system.
+        {
+          name: 'methodID',
+          type: 'text',
+          label: l('Delivery method ID', 'ID способа доставки'),
+          admin: { hidden: true },
+        },
+        ...deliveryDetailFields(),
       ],
     },
   ]

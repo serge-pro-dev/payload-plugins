@@ -17,20 +17,20 @@ import type { CollectionAfterChangeHook, TaskConfig } from 'payload'
 import type {
   TelegramConfig,
   TelegramFormField,
+  TelegramDeliveryOptions,
   TelegramJobInput,
-  TelegramPluginOptions,
   TelegramSubmissionItem,
 } from './types.js'
 import { getTelegramUTMFromTouch } from './utm.js'
 
 export const TELEGRAM_TASK_SLUG = 'sendTelegramNotification'
 
-type SendResult = { ok: true } | { ok: false; reason: string; retryable: boolean }
+export type SendResult = { ok: true } | { ok: false; reason: string; retryable: boolean }
 
 const isConfigured = (config: TelegramConfig) =>
   isEnabled(config.enabled) && Boolean(config.botToken && config.chatId && config.message)
 
-const getErrorMessage = (error: unknown) =>
+export const getErrorMessage = (error: unknown) =>
   error instanceof Error ? `${error.name}: ${error.message}` : 'Unknown error'
 
 // Cookies are untrusted, and queued input is re-validated as well.
@@ -89,7 +89,7 @@ const buildTelegramMessage = (
  * Sends one message. Never throws. `retryable` is false for errors that a
  * retry cannot fix (wrong token, unknown chat, ...). The bot token is never logged.
  */
-const sendTelegramMessage = async (
+export const sendTelegramMessage = async (
   config: TelegramConfig,
   text: string,
   timeoutMs: number,
@@ -131,7 +131,7 @@ const getSubmissionFormID = (submission: {
     : submission.form
 
 export const createSendTelegramNotification = (
-  options: TelegramPluginOptions = {},
+  options: TelegramDeliveryOptions = {},
 ): CollectionAfterChangeHook => {
   const delivery = resolveDeliveryMode(options.delivery)
   const queue = options.queue ?? DEFAULT_QUEUE
@@ -234,7 +234,7 @@ export const sendTelegramNotification = createSendTelegramNotification()
  * stored in the job: the form is loaded again when the job runs.
  */
 export const createTelegramTask = (
-  options: TelegramPluginOptions = {},
+  options: TelegramDeliveryOptions = {},
 ): TaskConfig<{ input: TelegramJobInput; output: { status: string } }> => {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
 

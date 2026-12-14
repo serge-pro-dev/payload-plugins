@@ -17,7 +17,11 @@ pnpm add @serge-pro-dev/payload-plugin-bitrix24
 // payload.config.ts: after formBuilderPlugin
 import { bitrix24Plugin } from '@serge-pro-dev/payload-plugin-bitrix24'
 
-plugins: [formBuilderPlugin(/* ... */), bitrix24Plugin()]
+plugins: [
+  formBuilderPlugin(/* ... */),
+  // Who may read the webhooks. "Logged in" is not enough: in a shop the buyers are users too.
+  bitrix24Plugin({ access: { read: isAdmin, update: isAdmin } }),
+]
 ```
 
 Then run `pnpm payload generate:importmap` (registers the field picker of the admin panel) and
@@ -80,6 +84,7 @@ your own script that follows the contract.
 
 | Option | Purpose |
 |---|---|
+| `access` | **Required.** `{ read, update }` access functions: who may read and change the webhooks and ask the portal for its fields |
 | `delivery` | `'sync'` (default) or `'queue'` (Payload Jobs) |
 | `queue` | Payload Jobs queue name, default `default` |
 | `allowedHosts` | Extra allowed webhook hosts (self-hosted Bitrix24): `crm.example.com` or `*.example.com` |
@@ -96,10 +101,10 @@ not create a duplicate lead.
 ## Security
 
 - The webhook is stored in the form, used only on the server and never sent to the browser.
-- The field-list endpoint (`/api/bitrix24/fields`) requires a logged-in Payload user.
+- The field-list endpoint (`/api/bitrix24/fields`) requires the `update` access you pass in `access`.
 - Only https URLs on Bitrix24 cloud domains are accepted; for self-hosted Bitrix24 use
   `BITRIX24_ALLOWED_HOSTS` or `bitrix24Plugin({ allowedHosts })`. Redirects are refused.
-- Webhook fields are readable and editable only by logged-in users.
+- Webhook fields are readable and editable only by the people your `access` functions allow (in a shop use an admin check: buyers are users too).
 
 ## Admin language
 
