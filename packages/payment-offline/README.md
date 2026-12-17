@@ -65,4 +65,5 @@ The stock is checked here too (the core checks it only for products without vari
 
 - Any currency of the shop is accepted (the amount is counted in its minor units).
 - A transaction that was started but never confirmed stays `pending`; it holds no goods.
+- A quick order needs no delivery: without `deliveryMethod` the delivery is not priced. The comment of the buyer (`deliveryComment`) is kept anyway.
 - Returns and marking an order paid are done by the manager in the admin panel.

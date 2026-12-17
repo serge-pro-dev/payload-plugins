@@ -19,10 +19,11 @@ Each plugin works on its own, so install only what you need. The code they have 
 |---|---|---|---|
 | [`payload-plugin-analytics`](./packages/analytics) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-analytics/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-analytics) | Google tag, your own scripts and pixels, UTM tags, set up in the admin panel | [en](./packages/analytics/README.md) · [ru](./packages/analytics/README.ru.md) |
 | [`payload-plugin-consent`](./packages/consent) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-consent/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-consent) | Cookie banner, consent management, consent to personal data processing in forms | [en](./packages/consent/README.md) · [ru](./packages/consent/README.ru.md) |
-| [`payload-plugin-telegram`](./packages/telegram) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-telegram/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-telegram) | A Telegram message for every form submission | [en](./packages/telegram/README.md) · [ru](./packages/telegram/README.ru.md) |
+| [`payload-plugin-telegram`](./packages/telegram) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-telegram/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-telegram) | A Telegram message for every form submission and every new order | [en](./packages/telegram/README.md) · [ru](./packages/telegram/README.ru.md) |
 | [`payload-plugin-bitrix24`](./packages/bitrix24) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-bitrix24/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-bitrix24) | Form submissions as leads and deals in Bitrix24 | [en](./packages/bitrix24/README.md) · [ru](./packages/bitrix24/README.ru.md) |
 | [`payload-plugin-email-queue`](./packages/email-queue) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-email-queue/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-email-queue) | Form emails sent in the background, with retries | [en](./packages/email-queue/README.md) · [ru](./packages/email-queue/README.ru.md) |
 | [`payload-payment-yookassa`](./packages/payment-yookassa) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-payment-yookassa/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-payment-yookassa) | Accept payments with YooKassa: order created right after payment, 54-FZ receipts, stuck payment check | [en](./packages/payment-yookassa/README.md) · [ru](./packages/payment-yookassa/README.ru.md) |
+| [`payload-payment-offline`](./packages/payment-offline) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-payment-offline/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-payment-offline) | Pay on delivery (cash or card to the courier) and the quick order "Buy in 1 click" | [en](./packages/payment-offline/README.md) · [ru](./packages/payment-offline/README.ru.md) |
 | [`payload-ecommerce-delivery`](./packages/ecommerce-delivery) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-ecommerce-delivery/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-ecommerce-delivery) | Delivery for the shop: methods, prices, free delivery from an amount, countries | [en](./packages/ecommerce-delivery/README.md) · [ru](./packages/ecommerce-delivery/README.ru.md) |
 | [`payload-plugins-shared`](./packages/shared) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugins-shared/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugins-shared) | Shared code, installed automatically | [form delivery](./packages/shared/DELIVERY.md) |
 
@@ -44,11 +45,16 @@ pnpm add @serge-pro-dev/payload-plugin-email-queue
 
 # online shop (needs @payloadcms/plugin-ecommerce)
 pnpm add @serge-pro-dev/payload-payment-yookassa
+pnpm add @serge-pro-dev/payload-payment-offline
 pnpm add @serge-pro-dev/payload-ecommerce-delivery
 ```
 
 Then add the plugin to `payload.config.ts` and run `pnpm payload generate:importmap` and
 `pnpm payload generate:types`. The exact steps are in the README of each package.
+
+The plugins that have settings (delivery, YooKassa receipts, Telegram) add a tab to one shared
+section **Settings** of the admin panel, so only what you install is there: no Bitrix24 plugin, no
+Bitrix24 tab.
 
 ## Requirements
 
@@ -56,7 +62,8 @@ Then add the plugin to `payload.config.ts` and run `pnpm payload generate:import
 - Next.js 15+ and React 19 for the packages that render components (analytics, consent).
 - Telegram, Bitrix24 and the email queue work with the form builder plugin
   (`@payloadcms/plugin-form-builder`).
-- YooKassa and delivery work with the ecommerce plugin (`@payloadcms/plugin-ecommerce`).
+- YooKassa, pay on delivery and delivery work with the ecommerce plugin
+  (`@payloadcms/plugin-ecommerce`).
 
 ## Development
 

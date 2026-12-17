@@ -79,7 +79,7 @@ The settings global is shared with the other plugins (each installed one adds it
 
 ## Delivery
 
-Optional. Pass `delivery: deliveryResolver()` from [`@serge-pro-dev/payload-ecommerce-delivery`](../ecommerce-delivery/README.md). The delivery cost is added to the payment amount and becomes a line of the receipt (subject "service", VAT rate `deliveryVatCode` of the receipt settings). The order gets `delivery { methodID, title, amount }` and its `amount` includes the delivery. Without the option nothing changes.
+Optional. Pass `delivery: deliveryResolver()` from [`@serge-pro-dev/payload-ecommerce-delivery`](../ecommerce-delivery/README.md). The delivery cost is added to the payment amount and becomes a line of the receipt (subject "service", VAT rate `deliveryVatCode` of the receipt settings). The order gets `delivery { title, amount, date, comment }` (the code of the method is saved too, hidden) and its `amount` includes the delivery; `date` and `comment` are the wanted date and the comment of the buyer. Without the option nothing changes.
 
 ## Client
 
@@ -146,6 +146,7 @@ if (status === 'canceled') show(cancellationMessage(cancellation?.reason, 'en'))
 
 - The amount is computed from database prices (plus the delivery priced on the server) and the goods must equal `cart.subtotal`.
 - On confirmation, the transaction, cart, customer, amount, currency and payment status are all validated.
+- The stock is checked too (the core checks it only for products without variants). A shortage is answered as a normal reply with `cause.code: 'OutOfStock'`, not as an error, so the checkout can tell the buyer that the goods ran out.
 
 ## Not yet supported
 

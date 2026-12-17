@@ -19,10 +19,11 @@ cookie, уведомления и CRM для заявок из форм, опл�
 |---|---|---|---|
 | [`payload-plugin-analytics`](./packages/analytics) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-analytics/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-analytics) | Тег Google, свои скрипты и пиксели, UTM-метки: настройка в админке | [en](./packages/analytics/README.md) · [ru](./packages/analytics/README.ru.md) |
 | [`payload-plugin-consent`](./packages/consent) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-consent/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-consent) | Cookie-баннер, управление согласием, согласие на обработку персональных данных в формах | [en](./packages/consent/README.md) · [ru](./packages/consent/README.ru.md) |
-| [`payload-plugin-telegram`](./packages/telegram) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-telegram/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-telegram) | Сообщение в Telegram о каждой заявке из формы | [en](./packages/telegram/README.md) · [ru](./packages/telegram/README.ru.md) |
+| [`payload-plugin-telegram`](./packages/telegram) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-telegram/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-telegram) | Сообщение в Telegram о каждой заявке из формы и о каждом новом заказе | [en](./packages/telegram/README.md) · [ru](./packages/telegram/README.ru.md) |
 | [`payload-plugin-bitrix24`](./packages/bitrix24) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-bitrix24/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-bitrix24) | Заявки из форм как лиды и сделки в Bitrix24 | [en](./packages/bitrix24/README.md) · [ru](./packages/bitrix24/README.ru.md) |
 | [`payload-plugin-email-queue`](./packages/email-queue) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugin-email-queue/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugin-email-queue) | Письма форм отправляются в фоне, с повторами при ошибке | [en](./packages/email-queue/README.md) · [ru](./packages/email-queue/README.ru.md) |
 | [`payload-payment-yookassa`](./packages/payment-yookassa) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-payment-yookassa/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-payment-yookassa) | Приём платежей через ЮKassa: заказ создаётся сразу после оплаты, чеки 54-ФЗ, проверка зависших платежей | [en](./packages/payment-yookassa/README.md) · [ru](./packages/payment-yookassa/README.ru.md) |
+| [`payload-payment-offline`](./packages/payment-offline) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-payment-offline/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-payment-offline) | Оплата при получении (наличными или картой курьеру) и быстрый заказ «Купить в 1 клик» | [en](./packages/payment-offline/README.md) · [ru](./packages/payment-offline/README.ru.md) |
 | [`payload-ecommerce-delivery`](./packages/ecommerce-delivery) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-ecommerce-delivery/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-ecommerce-delivery) | Доставка для магазина: способы, цены, бесплатная доставка от суммы, страны | [en](./packages/ecommerce-delivery/README.md) · [ru](./packages/ecommerce-delivery/README.ru.md) |
 | [`payload-plugins-shared`](./packages/shared) | [![npm](https://img.shields.io/npm/v/@serge-pro-dev/payload-plugins-shared/beta?label=npm)](https://www.npmjs.com/package/@serge-pro-dev/payload-plugins-shared) | Общий код, ставится автоматически | [доставка форм](./packages/shared/DELIVERY.ru.md) |
 
@@ -44,11 +45,16 @@ pnpm add @serge-pro-dev/payload-plugin-email-queue
 
 # интернет-магазин (нужен @payloadcms/plugin-ecommerce)
 pnpm add @serge-pro-dev/payload-payment-yookassa
+pnpm add @serge-pro-dev/payload-payment-offline
 pnpm add @serge-pro-dev/payload-ecommerce-delivery
 ```
 
 Затем добавьте плагин в `payload.config.ts` и выполните `pnpm payload generate:importmap` и
 `pnpm payload generate:types`. Точные шаги описаны в README каждого пакета.
+
+Плагины с настройками (доставка, чеки ЮKassa, Telegram) добавляют вкладку в один общий раздел
+**Настройки** админки, поэтому там есть только то, что вы установили: нет плагина Bitrix24 — нет и
+вкладки Bitrix24.
 
 ## Требования
 
@@ -56,7 +62,8 @@ pnpm add @serge-pro-dev/payload-ecommerce-delivery
 - Next.js 15+ и React 19 для пакетов, которые выводят компоненты (analytics, consent).
 - Telegram, Bitrix24 и очередь писем работают вместе с плагином form builder
   (`@payloadcms/plugin-form-builder`).
-- ЮKassa и доставка работают вместе с плагином ecommerce (`@payloadcms/plugin-ecommerce`).
+- ЮKassa, оплата при получении и доставка работают вместе с плагином ecommerce
+  (`@payloadcms/plugin-ecommerce`).
 
 ## Разработка
 
